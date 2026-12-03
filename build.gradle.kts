@@ -10,8 +10,6 @@ plugins {
     jacoco
 }
 
-val kotlinVersion = libs.versions.kotlin.get()
-
 group = "com.vertyll"
 version = "0.0.1-SNAPSHOT"
 description = "Showcase Kotlin and Spring Boot API"
@@ -90,10 +88,11 @@ tasks.named("detekt") {
     dependsOn("detektMain", "detektTest")
 }
 
-configurations.matching { it.name.startsWith("ktlint") }.configureEach {
+// ktlint and detekt run on the Kotlin compiler they declare, which the Spring Boot BOM would raise to the project's Kotlin.
+configurations.matching { it.name.startsWith("ktlint") || it.name == "detekt" }.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "org.jetbrains.kotlin") {
-            useVersion(kotlinVersion)
+            requested.version?.let(::useVersion)
         }
     }
 }
