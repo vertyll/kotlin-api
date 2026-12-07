@@ -46,10 +46,8 @@ dependencies {
     implementation(libs.spring.boot.starter.restclient)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
     implementation(libs.icu4j)
-    implementation(libs.spring.boot.starter.flyway) {
-        exclude(group = "org.flywaydb", module = "flyway-core")
-    }
-    implementation(libs.bundles.flyway)
+    implementation(libs.spring.boot.starter.flyway)
+    implementation(libs.flyway.database.postgresql)
 
     runtimeOnly(libs.postgresql)
     developmentOnly(libs.spring.boot.devtools)
