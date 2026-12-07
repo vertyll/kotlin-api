@@ -1,5 +1,6 @@
 package com.vertyll.kotlinapi.auth
 
+import com.vertyll.kotlinapi.TestcontainersConfiguration
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterAll
@@ -84,7 +85,7 @@ class SharedRefreshesTest {
         private val ISSUED_AT = Instant.parse("2026-01-01T00:00:00Z")
         private val container =
             GenericContainer(
-                "redis:8-alpine",
+                TestcontainersConfiguration.REDIS_IMAGE,
             ).withStartupTimeout(Duration.ofMinutes(2)).withStartupAttempts(3).withExposedPorts(6379)
         private lateinit var connections: LettuceConnectionFactory
         private lateinit var redis: StringRedisTemplate

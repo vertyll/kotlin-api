@@ -58,7 +58,8 @@ send the CSRF token in `X-XSRF-TOKEN` with every write ([Cross-site requests](me
 ```
 
 The integration tests start PostgreSQL and Redis with Testcontainers, so Docker or Podman must be running. CI runs the
-same two commands, then the Sonar analysis and the image build.
+same two commands, then the Sonar analysis and the image build. `TestcontainersConfiguration` names the images, at the
+tags `docker-compose.local.yml` pins; a version change updates both.
 
 ## Production
 

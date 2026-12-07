@@ -12,14 +12,17 @@ class TestcontainersConfiguration {
     @Bean
     @ServiceConnection
     fun postgresContainer(): PostgreSQLContainer =
-        PostgreSQLContainer("postgres:18-alpine").withStartupTimeout(Duration.ofMinutes(2)).withStartupAttempts(3)
+        PostgreSQLContainer(POSTGRES_IMAGE).withStartupTimeout(Duration.ofMinutes(2)).withStartupAttempts(3)
 
     @Bean
     @ServiceConnection(name = "redis")
     fun redisContainer(): GenericContainer<*> =
-        GenericContainer("redis:8-alpine").withStartupTimeout(Duration.ofMinutes(2)).withStartupAttempts(3).withExposedPorts(REDIS_PORT)
+        GenericContainer(REDIS_IMAGE).withStartupTimeout(Duration.ofMinutes(2)).withStartupAttempts(3).withExposedPorts(REDIS_PORT)
 
-    private companion object {
+    companion object {
+        // Kept equal to docker-compose.local.yml.
+        internal const val POSTGRES_IMAGE = "postgres:18.7-alpine"
+        internal const val REDIS_IMAGE = "redis:8.12.1-alpine"
         private const val REDIS_PORT = 6379
     }
 }
