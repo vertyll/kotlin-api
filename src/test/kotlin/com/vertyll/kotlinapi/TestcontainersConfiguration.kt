@@ -22,7 +22,7 @@ class TestcontainersConfiguration {
     companion object {
         // Kept equal to docker-compose.local.yml.
         internal const val POSTGRES_IMAGE = "postgres:18.7-alpine"
-        internal const val REDIS_IMAGE = "redis:8.12.1-alpine"
+        internal const val REDIS_IMAGE = "redis:8.12.2-alpine"
         private const val REDIS_PORT = 6379
     }
 }
