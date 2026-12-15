@@ -86,15 +86,6 @@ tasks.named("detekt") {
     dependsOn("detektMain", "detektTest")
 }
 
-// ktlint and detekt run on the Kotlin compiler they declare, which the Spring Boot BOM would raise to the project's Kotlin.
-configurations.matching { it.name.startsWith("ktlint") || it.name == "detekt" }.configureEach {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "org.jetbrains.kotlin") {
-            requested.version?.let(::useVersion)
-        }
-    }
-}
-
 ktlint {
     version.set(
         libs.versions.ktlint.engine
