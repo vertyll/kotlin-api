@@ -20,7 +20,7 @@ class HostedSignInRequests(
         ).apply { setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce()) }
 
     override fun resolve(request: HttpServletRequest): OAuth2AuthorizationRequest? =
-        if (request.requestURI == request.contextPath + AUTHORIZE_PATH) resolve(request, REGISTRATION_ID) else null
+        if (request.requestURI == AUTHORIZE_PATH) resolve(request, REGISTRATION_ID) else null
 
     override fun resolve(
         request: HttpServletRequest,

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/roles")
+@RequestMapping("/api/roles")
 @Tag(name = "Roles", description = "Realm roles the application understands")
 class RoleController {
     @GetMapping("/types")

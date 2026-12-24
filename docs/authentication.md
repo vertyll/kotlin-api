@@ -13,11 +13,11 @@ sequenceDiagram
     participant K as Keycloak
     participant R as Redis
 
-    B->>A: GET /api/v1/auth/authorize
+    B->>A: GET /auth/authorize
     A-->>B: 302 to Keycloak, with state and the PKCE challenge
     B->>K: sign in on Keycloak's page
-    K-->>B: 302 to /api/v1/auth/callback?code&state
-    B->>A: GET /api/v1/auth/callback?code&state
+    K-->>B: 302 to /auth/callback?code&state
+    B->>A: GET /auth/callback?code&state
     A->>K: code + client secret + PKCE verifier
     K-->>A: access, refresh and ID token
     A->>R: store the tokens in the session
@@ -27,12 +27,12 @@ sequenceDiagram
     Note over A: the request is authorized by the session's access token
 ```
 
-1. The browser opens `GET /api/v1/auth/authorize`. `HostedSignInRequests` builds the authorization request with PKCE
+1. The browser opens `GET /auth/authorize`. `HostedSignInRequests` builds the authorization request with PKCE
    and redirects to Keycloak. Optional parameters pass through: `register=true` opens the sign-up page, and `kc_action`
    starts one of `CONFIGURE_TOTP`, `UPDATE_PASSWORD` or `delete_credential:<id>`, with a credential's UUID, which
    Keycloak asks to confirm; any other value is dropped. Keycloak's language is the first of the browser's languages
    the application has (`Language`).
-2. Keycloak returns to `GET /api/v1/auth/callback`. Spring Security's OAuth2 client exchanges the code, using the
+2. Keycloak returns to `GET /auth/callback`. Spring Security's OAuth2 client exchanges the code, using the
    confidential client `kotlin-api` and its secret, and stores the tokens in the HTTP session.
 3. `SignInCompletion` decodes the access token, mirrors the account into PostgreSQL and redirects to the page of the
    client the sign-in was started from, named in `return_to` and kept as Spring Security's saved request by
@@ -43,8 +43,8 @@ sequenceDiagram
 
 The browser holds only the `__Host-KOTLIN_API_SESSION` cookie, `HttpOnly`, and the `__Host-XSRF-TOKEN` cookie of the
 [CSRF token](mechanisms/cross-site-requests.md#the-csrf-token): both `SameSite=Lax`, `Secure`, `Path=/` and no
-`Domain`, so the `/api/v1` context path does not become their path. The local profile runs on plain HTTP, so its
-cookies are `KOTLIN_API_SESSION` and `XSRF-TOKEN` without `Secure`, as the `__Host-` prefix requires `Secure`.
+`Domain`. The local profile runs on plain HTTP, so its cookies are `KOTLIN_API_SESSION` and `XSRF-TOKEN` without
+`Secure`, as the `__Host-` prefix requires `Secure`.
 
 ## Every request is authorized by a token
 
@@ -75,7 +75,7 @@ The session lives in Redis for ten hours, and its access token is refreshed once
 
 ## Signing out
 
-`POST /api/v1/auth/logout` revokes the refresh token at Keycloak, which ends the Keycloak session, and invalidates the
+`POST /api/auth/logout` revokes the refresh token at Keycloak, which ends the Keycloak session, and invalidates the
 local one.
 
 ## Cross-site requests

@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 @Tag(name = "Authentication", description = "Sign-in through Keycloak's hosted pages")
 class AuthController(
     private val authorizedClients: OAuth2AuthorizedClientRepository,

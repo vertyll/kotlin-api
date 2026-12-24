@@ -58,7 +58,7 @@ class SessionStoreConfigTest {
                 .authorizationCode()
                 .authorizationUri("https://kc/auth")
                 .clientId("kotlin-api")
-                .redirectUri("http://localhost:8080/api/v1/auth/callback")
+                .redirectUri("http://localhost:8080/auth/callback")
                 .scopes(setOf("openid"))
                 .state("state")
                 .build()
@@ -66,7 +66,7 @@ class SessionStoreConfigTest {
         val read = roundTrip<OAuth2AuthorizationRequest>(request)
 
         assertThat(read.state).isEqualTo("state")
-        assertThat(read.redirectUri).isEqualTo("http://localhost:8080/api/v1/auth/callback")
+        assertThat(read.redirectUri).isEqualTo("http://localhost:8080/auth/callback")
     }
 
     @Test
@@ -95,7 +95,7 @@ class SessionStoreConfigTest {
                 .clientSecret("secret")
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
-                .redirectUri("http://localhost:8080/api/v1/auth/callback")
+                .redirectUri("http://localhost:8080/auth/callback")
                 .scope("openid", "email")
                 .authorizationUri("https://kc/auth")
                 .tokenUri("https://kc/token")

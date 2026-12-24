@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/translations")
+@RequestMapping("/api/translations")
 @Tag(name = "Translations", description = "ICU MessageFormat catalogue for clients")
 class TranslationController(
     private val translationService: TranslationService,

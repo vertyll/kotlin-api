@@ -46,12 +46,10 @@ server:
   port: 8080
   shutdown: graceful
   servlet:
-    context-path: /api/v1
     session:
       timeout: 10h
       cookie:
         name: __Host-KOTLIN_API_SESSION
-        # The context path would otherwise be the cookie's path, which the __Host- prefix forbids.
         path: /
         http-only: true
         secure: true

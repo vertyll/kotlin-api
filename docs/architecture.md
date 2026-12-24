@@ -15,7 +15,7 @@ The code is split by feature, and each feature keeps its own controller, service
 
 ## Endpoints
 
-The API is described by OpenAPI: the Swagger UI at `http://localhost:8080/api/v1/swagger-ui.html` (local profile only)
+The API is described by OpenAPI: the Swagger UI at `http://localhost:8080/swagger-ui.html` (local profile only)
 lists every endpoint with its request and response.
 
 Access is decided in two places: `SecurityConfig` admits the public paths and requires a signed-in user for the rest,

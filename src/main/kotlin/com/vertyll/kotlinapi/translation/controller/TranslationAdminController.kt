@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-@RequestMapping("/admin/translations")
+@RequestMapping("/api/admin/translations")
 @PreAuthorize("hasRole('ADMIN')")
 @Tag(name = "Translations admin", description = "Catalogue management")
 class TranslationAdminController(

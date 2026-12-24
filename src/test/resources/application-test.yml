@@ -7,5 +7,5 @@ application:
     realm-url: http://localhost:9000/realms/kotlin-api
     client-secret: test-secret
   auth:
-    callback-url: http://localhost:8080/api/v1/auth/callback
-    post-login-url: http://localhost:8080/api/v1/swagger-ui.html
+    callback-url: http://localhost:8080/auth/callback
+    post-login-url: http://localhost:8080/swagger-ui.html
