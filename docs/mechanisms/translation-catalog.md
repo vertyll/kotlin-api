@@ -17,6 +17,12 @@ not start.
 
 ## One language is enough
 
+The contract between the code and an administrator:
+
+- the code owns the keys, and ships each with a text in at least one of the supported languages;
+- an administrator gives the texts of the other supported languages, and may reword any;
+- a key or a language is added only in the code, never through the API or an import.
+
 A key needs a text in one language only, and the application starts without the other. A new error is a new key in one
 of the files. The catalog leaves the text out for a reader of the other language, who sees the key itself, such as
 `common.save`, until an administrator fills it in through `PUT /api/admin/translations/{key}` or an import. It is never
