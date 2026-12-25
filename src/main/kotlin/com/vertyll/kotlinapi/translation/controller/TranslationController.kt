@@ -1,5 +1,6 @@
 package com.vertyll.kotlinapi.translation.controller
 
+import com.vertyll.kotlinapi.translation.dto.CatalogueResponseDto
 import com.vertyll.kotlinapi.translation.service.TranslationService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -24,13 +25,13 @@ class TranslationController(
     @Operation(summary = "Get every message of one language, keyed by message key")
     fun messages(
         @PathVariable language: String,
-    ): ResponseEntity<Map<String, String>> {
+    ): ResponseEntity<CatalogueResponseDto> {
         val messages = translationService.messages(language)
         return ResponseEntity
             .ok()
             .cacheControl(CacheControl.noCache())
             .eTag(fingerprintOf(messages))
-            .body(messages)
+            .body(CatalogueResponseDto(language, messages))
     }
 
     private fun fingerprintOf(messages: Map<String, String>): String =

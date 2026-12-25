@@ -92,7 +92,8 @@ The answer to an import that was taken counts the keys, `updated` and `unchanged
 
 ## Who reads it
 
-A client loads one language from `GET /api/translations/{language}`, which is public, and renders the `code` of every
+A client loads one language from `GET /api/translations/{language}`, which is public and answers
+`{ "language": "pl", "entries": { "common.save": "Zapisz" } }`, and renders the `code` of every
 problem document with it, so an administrator corrects a text without a release of the client. The answer carries an
 `ETag` and `Cache-Control: no-cache`, so a browser asks each time whether the texts have changed, and gets an empty
 `304` when they have not.
