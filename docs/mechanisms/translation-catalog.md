@@ -43,8 +43,9 @@ The answer carries the old default and the new one, and the administrator decide
 - to take the new default, by giving the override up.
 
 An override equal to its default is none, so a new default that says the same as the override ends it. A text filled in
-where the language had no default is outdated once the code ships one. `GET /api/admin/translations` answers with the
-old default of each outdated text in `outdated`, and `?status=` lists only the texts that are `MISSING`, `OUTDATED` or
+where the language had no default is outdated once the code ships one. `GET /api/admin/translations` answers with
+each key's `translations`, one for each language: the `text` shown, the `defaultText`, whether it is `customized`, and
+the `overriddenDefault` of an outdated one; and `?status=` lists only the texts that are `MISSING`, `OUTDATED` or
 `CUSTOMIZED`.
 
 Overrides made before this was recorded count from the default they had at that moment, so they become outdated only

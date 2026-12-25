@@ -77,8 +77,8 @@ class TranslationServiceTest {
 
         val response = service.customize("greeting", "pl", "Witaj {name}")
 
-        assertEquals(listOf("pl"), response.customized)
-        assertEquals(LocalizedText("Witaj {name}", "Hi {name}"), response.messages)
+        assertEquals(listOf(true, false), response.translations.map { it.customized })
+        assertEquals(listOf("pl" to "Witaj {name}", "en" to "Hi {name}"), response.translations.map { it.language to it.text })
     }
 
     @Test
@@ -111,7 +111,8 @@ class TranslationServiceTest {
 
         assertEquals(listOf("farewell"), service.findAll(TranslationStatus.MISSING).map { it.key })
         assertEquals(listOf("greeting"), service.findAll(TranslationStatus.CUSTOMIZED).map { it.key })
-        assertEquals(listOf(mapOf("pl" to "Cześć")), service.findAll(TranslationStatus.OUTDATED).map { it.outdated })
+        val outdated = service.findAll(TranslationStatus.OUTDATED).single()
+        assertEquals(listOf("Cześć", null), outdated.translations.map { it.overriddenDefault })
         assertEquals(2, service.findAll().size)
     }
 
