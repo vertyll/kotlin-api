@@ -1,5 +1,6 @@
 package com.vertyll.kotlinapi.translation.controller
 
+import com.vertyll.kotlinapi.common.dto.ListResponseDto
 import com.vertyll.kotlinapi.translation.dto.TranslationImportResponseDto
 import com.vertyll.kotlinapi.translation.dto.TranslationRequestDto
 import com.vertyll.kotlinapi.translation.dto.TranslationResponseDto
@@ -36,7 +37,7 @@ class TranslationAdminController(
     @Operation(summary = "List every translation with its default, or those in a status in any language")
     fun findAll(
         @RequestParam(required = false) status: TranslationStatus?,
-    ): List<TranslationResponseDto> = translationService.findAll(status)
+    ): ListResponseDto<TranslationResponseDto> = ListResponseDto(translationService.findAll(status))
 
     @GetMapping("/export")
     @Operation(summary = "Download the catalogue as an XLSX sheet")
