@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.spring.boot.starter.restclient)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
     implementation(libs.icu4j)
+    implementation(libs.poi.ooxml)
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.database.postgresql)
 

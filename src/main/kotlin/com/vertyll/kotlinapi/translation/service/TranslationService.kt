@@ -1,6 +1,7 @@
 package com.vertyll.kotlinapi.translation.service
 
 import com.vertyll.kotlinapi.common.exception.ApiException
+import com.vertyll.kotlinapi.translation.dto.TranslationImportResponseDto
 import com.vertyll.kotlinapi.translation.dto.TranslationResponseDto
 import com.vertyll.kotlinapi.translation.model.Language
 import com.vertyll.kotlinapi.translation.model.LocalizedText
@@ -10,6 +11,7 @@ import org.springframework.data.domain.Sort
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.io.InputStream
 import java.time.Clock
 import java.time.Instant
 
@@ -37,14 +39,17 @@ class TranslationService(
         Language.entries.forEach { language ->
             val message = messages.of(language)
             if (!IcuMessages.isValid(message)) {
-                throw ApiException(INVALID_MESSAGE, HttpStatus.BAD_REQUEST, mapOf("language" to language.code))
+                throw ApiException(INVALID_MESSAGE, HttpStatus.BAD_REQUEST, mapOf(LANGUAGE to language.code))
+            }
+            IcuMessages.requiredPluralForms(language = language.code, message = message)?.let { forms ->
+                throw ApiException(PLURAL_FORMS, HttpStatus.BAD_REQUEST, mapOf(LANGUAGE to language.code, "forms" to forms))
             }
             val unknown = IcuMessages.placeholders(message) - IcuMessages.placeholders(translation.defaults().of(language))
             if (unknown.isNotEmpty()) {
                 throw ApiException(
                     UNKNOWN_PLACEHOLDERS,
                     HttpStatus.BAD_REQUEST,
-                    mapOf("language" to language.code, "placeholders" to unknown.joinToString(", ")),
+                    mapOf(LANGUAGE to language.code, "placeholders" to unknown.joinToString(", ")),
                 )
             }
         }
@@ -55,6 +60,28 @@ class TranslationService(
     @Transactional
     fun reset(key: String) {
         find(key).reset(Instant.now(clock))
+    }
+
+    @Transactional(readOnly = true)
+    fun exportSpreadsheet(): ByteArray = TranslationSpreadsheet.write(repository.findAll(Sort.by("key")))
+
+    /** Takes the texts of the file, all of them or, when anything in it is wrong, none. */
+    @Transactional
+    fun importSpreadsheet(input: InputStream): TranslationImportResponseDto {
+        val rows = TranslationSpreadsheet.read(input)
+        val current = repository.findAll().associateBy { it.key }
+        val rejections = TranslationImportCheck(current).rejectionsOf(rows)
+        if (rejections.isNotEmpty()) {
+            throw ApiException(
+                IMPORT_REJECTED,
+                HttpStatus.BAD_REQUEST,
+                mapOf("count" to rejections.size, "rejections" to rejections),
+            )
+        }
+        val now = Instant.now(clock)
+        val changed = rows.filter { it.messages != current.getValue(it.key).messages().trimmed() }
+        changed.forEach { current.getValue(it.key).customize(it.messages, now) }
+        return TranslationImportResponseDto(updated = changed.size, unchanged = rows.size - changed.size)
     }
 
     /**
@@ -82,7 +109,10 @@ class TranslationService(
     companion object {
         const val TRANSLATION_NOT_FOUND = "errors.translation.notFound"
         const val LANGUAGE_NOT_FOUND = "errors.translation.languageNotFound"
+        const val IMPORT_REJECTED = "errors.translation.import.rejected"
         const val INVALID_MESSAGE = "errors.translation.invalidMessage"
+        private const val LANGUAGE = "language"
+        const val PLURAL_FORMS = "errors.translation.pluralForms"
         const val UNKNOWN_PLACEHOLDERS = "errors.translation.unknownPlaceholders"
     }
 }

@@ -9,4 +9,10 @@ data class LocalizedText(
             Language.PL -> pl
             Language.EN -> en
         }
+
+    fun trimmed() = LocalizedText(pl = pl.trim(), en = en.trim())
+
+    companion object {
+        const val MAX_LENGTH = 2000
+    }
 }

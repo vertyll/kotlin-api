@@ -28,7 +28,11 @@ object DefaultTranslations {
                     en = byLanguage.getValue(Language.EN).getValue(key),
                 )
             Language.entries.forEach { language ->
-                check(IcuMessages.isValid(text.of(language))) { "Invalid ICU message $key (${language.code})" }
+                val message = text.of(language)
+                check(
+                    IcuMessages.isValid(message) &&
+                        IcuMessages.requiredPluralForms(language = language.code, message = message) == null,
+                ) { "Invalid ICU message $key (${language.code})" }
             }
             text
         }

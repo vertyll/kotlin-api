@@ -11,6 +11,7 @@ detekt = "2.0.0-alpha.8"
 springdoc = "3.3.0"
 mockito-kotlin = "6.4.0"
 icu4j = "79.1"
+poi = "6.0.1"
 
 [libraries]
 netty-resolver-dns-native-macos = { module = "io.netty:netty-resolver-dns-native-macos" }
@@ -32,6 +33,7 @@ springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openap
 flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql" }
 postgresql = { module = "org.postgresql:postgresql" }
 icu4j = { module = "com.ibm.icu:icu4j", version.ref = "icu4j" }
+poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
 spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
 spring-boot-starter-security-test = { module = "org.springframework.boot:spring-boot-starter-security-test" }
 spring-boot-starter-validation-test = { module = "org.springframework.boot:spring-boot-starter-validation-test" }
