@@ -7,6 +7,7 @@
   "errors.user.notFound": "User not found",
   "errors.translation.notFound": "Translation not found",
   "errors.translation.languageNotFound": "Unsupported language",
+  "errors.translation.emptyMessage": "The {language} text cannot be empty",
   "errors.translation.invalidMessage": "The {language} message is not valid ICU MessageFormat",
   "errors.translation.pluralForms": "A plural in the {language} text must have the forms: {forms}",
   "errors.translation.unknownPlaceholders": "The {language} message uses unknown arguments: {placeholders}",
@@ -18,9 +19,8 @@
   "errors.translation.import.pluralForms": "A plural must have the forms: {forms}.",
   "errors.translation.import.rejected": "Nothing was imported: the file has {count, plural, one {# error} other {# errors}}.",
   "errors.translation.import.tooLong": "The text is longer than {max, number} characters.",
-  "errors.translation.import.unknownKey": "There is no such key, and an import only changes existing texts.",
+  "errors.translation.import.unknownKey": "There is no such key, and an import adds none.",
   "errors.translation.import.unknownPlaceholders": "Unknown placeholders: {placeholders}.",
   "validation.invalid": "Invalid value",
-  "validation.translation.required": "Message is required",
   "validation.translation.tooLong": "The message may have at most {max, plural, one {# character} other {# characters}}"
 }

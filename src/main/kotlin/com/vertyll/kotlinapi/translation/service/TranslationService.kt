@@ -24,7 +24,10 @@ class TranslationService(
     fun messages(languageCode: String): Map<String, String> {
         val language =
             Language.fromCode(languageCode) ?: throw ApiException(LANGUAGE_NOT_FOUND, HttpStatus.NOT_FOUND)
-        return repository.findAll().associateTo(sortedMapOf()) { it.key to it.messages().of(language) }
+        return repository
+            .findAll()
+            .filter { it.messages().has(language) }
+            .associateTo(sortedMapOf()) { it.key to it.messages().of(language) }
     }
 
     @Transactional(readOnly = true)
@@ -38,13 +41,16 @@ class TranslationService(
         val translation = find(key)
         Language.entries.forEach { language ->
             val message = messages.of(language)
+            if (message.isBlank() && translation.defaults().has(language)) {
+                throw ApiException(EMPTY_MESSAGE, HttpStatus.BAD_REQUEST, mapOf(LANGUAGE to language.code))
+            }
             if (!IcuMessages.isValid(message)) {
                 throw ApiException(INVALID_MESSAGE, HttpStatus.BAD_REQUEST, mapOf(LANGUAGE to language.code))
             }
             IcuMessages.requiredPluralForms(language = language.code, message = message)?.let { forms ->
                 throw ApiException(PLURAL_FORMS, HttpStatus.BAD_REQUEST, mapOf(LANGUAGE to language.code, "forms" to forms))
             }
-            val unknown = IcuMessages.placeholders(message) - IcuMessages.placeholders(translation.defaults().of(language))
+            val unknown = IcuMessages.placeholders(message) - IcuMessages.placeholders(translation.defaults())
             if (unknown.isNotEmpty()) {
                 throw ApiException(
                     UNKNOWN_PLACEHOLDERS,
@@ -110,6 +116,7 @@ class TranslationService(
         const val TRANSLATION_NOT_FOUND = "errors.translation.notFound"
         const val LANGUAGE_NOT_FOUND = "errors.translation.languageNotFound"
         const val IMPORT_REJECTED = "errors.translation.import.rejected"
+        const val EMPTY_MESSAGE = "errors.translation.emptyMessage"
         const val INVALID_MESSAGE = "errors.translation.invalidMessage"
         private const val LANGUAGE = "language"
         const val PLURAL_FORMS = "errors.translation.pluralForms"

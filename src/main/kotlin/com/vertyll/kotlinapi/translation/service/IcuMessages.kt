@@ -4,6 +4,8 @@ import com.ibm.icu.text.MessageFormat
 import com.ibm.icu.text.MessagePattern
 import com.ibm.icu.text.PluralRules
 import com.ibm.icu.text.PluralRules.PluralType
+import com.vertyll.kotlinapi.translation.model.Language
+import com.vertyll.kotlinapi.translation.model.LocalizedText
 import java.util.Locale
 
 /**
@@ -28,6 +30,9 @@ object IcuMessages {
             .filter { it.type == MessagePattern.Part.Type.ARG_NAME }
             .mapTo(sortedSetOf()) { pattern.getSubstring(it) }
     }
+
+    /** The code fills in the same ones whatever the language, so those of both are known in each. */
+    fun placeholders(text: LocalizedText): Set<String> = Language.entries.flatMapTo(sortedSetOf()) { placeholders(text.of(it)) }
 
     /**
      * The forms a plural of the message must have, when it has others, such as `few` without `many` in Polish, or

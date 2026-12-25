@@ -7,6 +7,7 @@
   "errors.user.notFound": "Nie znaleziono użytkownika",
   "errors.translation.notFound": "Nie znaleziono tłumaczenia",
   "errors.translation.languageNotFound": "Nieobsługiwany język",
+  "errors.translation.emptyMessage": "Tekst ({language}) nie może być pusty",
   "errors.translation.invalidMessage": "Komunikat ({language}) nie jest poprawnym formatem ICU MessageFormat",
   "errors.translation.pluralForms": "Odmiana w tekście ({language}) musi mieć formy: {forms}",
   "errors.translation.unknownPlaceholders": "Komunikat ({language}) używa nieznanych argumentów: {placeholders}",
@@ -18,9 +19,8 @@
   "errors.translation.import.pluralForms": "Odmiana musi mieć formy: {forms}.",
   "errors.translation.import.rejected": "Nic nie zaimportowano: plik ma {count, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędu}}.",
   "errors.translation.import.tooLong": "Tekst jest dłuższy niż {max, number} znaków.",
-  "errors.translation.import.unknownKey": "Nie ma takiego klucza, a import zmienia tylko istniejące teksty.",
+  "errors.translation.import.unknownKey": "Nie ma takiego klucza, a import nie dodaje nowych.",
   "errors.translation.import.unknownPlaceholders": "Nieznane parametry: {placeholders}.",
   "validation.invalid": "Nieprawidłowa wartość",
-  "validation.translation.required": "Komunikat jest wymagany",
   "validation.translation.tooLong": "Komunikat może mieć najwyżej {max, plural, one {# znak} few {# znaki} many {# znaków} other {# znaku}}"
 }

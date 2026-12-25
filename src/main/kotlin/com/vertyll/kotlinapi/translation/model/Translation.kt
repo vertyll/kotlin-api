@@ -54,12 +54,12 @@ class Translation(
         if (newDefaults == defaults()) {
             return
         }
+        val refreshed = messages().replacingDefaults(oldDefaults = defaults(), newDefaults = newDefaults)
         defaultPl = newDefaults.pl
         defaultEn = newDefaults.en
-        if (!customized) {
-            messagePl = newDefaults.pl
-            messageEn = newDefaults.en
-        }
+        messagePl = refreshed.pl
+        messageEn = refreshed.en
+        customized = refreshed != newDefaults
         updatedAt = now
     }
 

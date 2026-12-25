@@ -8,25 +8,21 @@ import tools.jackson.databind.ObjectMapper
 
 /**
  * The catalogue shipped on the classpath (`i18n/{pl,en}.json`), the source of every default.
- * Both languages must list the same keys and every message must parse.
+ * A key may have a message in one language only: the other is empty, and an administrator fills it in.
  */
 object DefaultTranslations {
     private val MESSAGES = object : TypeReference<Map<String, String>>() {}
 
     fun load(objectMapper: ObjectMapper): Map<String, LocalizedText> {
         val byLanguage = Language.entries.associateWith { read(objectMapper, it) }
-        val keys = byLanguage.getValue(Language.PL).keys.toSortedSet()
-        byLanguage.forEach { (language, messages) ->
-            check(messages.keys == keys) {
-                "Translations ${language.code} differ in keys: ${keys - messages.keys + (messages.keys - keys)}"
-            }
-        }
+        val keys = byLanguage.values.flatMapTo(sortedSetOf()) { it.keys }
         return keys.associateWithTo(sortedMapOf()) { key ->
             val text =
                 LocalizedText(
-                    pl = byLanguage.getValue(Language.PL).getValue(key),
-                    en = byLanguage.getValue(Language.EN).getValue(key),
+                    pl = byLanguage.getValue(Language.PL)[key].orEmpty(),
+                    en = byLanguage.getValue(Language.EN)[key].orEmpty(),
                 )
+            check(Language.entries.any(text::has)) { "No message for $key" }
             Language.entries.forEach { language ->
                 val message = text.of(language)
                 check(

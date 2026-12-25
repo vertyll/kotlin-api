@@ -80,6 +80,25 @@ class TranslationServiceTest {
     }
 
     @Test
+    fun `a message shipped in one language is filled in and the other still follows its default`() {
+        val greeting = stored("greeting", "", "Hi {name}")
+        whenever(repository.findAll()).thenReturn(listOf(greeting))
+        whenever(repository.findById("greeting")).thenReturn(Optional.of(greeting))
+        assertEquals(emptyMap<String, String>(), service.messages("pl"))
+        assertEquals(TranslationImportResponseDto(updated = 0, unchanged = 1), imported(sheet(listOf("greeting", "", "Hi {name}"))))
+
+        val misspelled = assertThrows<ApiException> { service.update("greeting", LocalizedText("Cześć {imie}", "Hi {name}")) }
+        assertEquals(TranslationService.UNKNOWN_PLACEHOLDERS, misspelled.messageKey)
+        val emptied = assertThrows<ApiException> { service.update("greeting", LocalizedText("Cześć {name}", " ")) }
+        assertEquals(TranslationService.EMPTY_MESSAGE, emptied.messageKey)
+        service.update("greeting", LocalizedText("Cześć {name}", "Hi {name}"))
+        service.synchronize(mapOf("greeting" to LocalizedText("", "Hello {name}")))
+
+        assertEquals(LocalizedText("Cześć {name}", "Hello {name}"), greeting.messages())
+        assertTrue(greeting.customized)
+    }
+
+    @Test
     fun `synchronize adds new keys and drops obsolete ones`() {
         val obsolete = stored("old", "O", "O")
         whenever(repository.findAll()).thenReturn(listOf(obsolete))

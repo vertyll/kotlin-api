@@ -44,7 +44,7 @@ class TranslationImportCheck(
         val message = row.messages.of(language)
         return when {
             message.isEmpty() -> {
-                listOf(rejected(row, EMPTY_MESSAGE, language))
+                if (defaults.has(language)) listOf(rejected(row, EMPTY_MESSAGE, language)) else emptyList()
             }
 
             message.length > LocalizedText.MAX_LENGTH -> {
@@ -57,7 +57,7 @@ class TranslationImportCheck(
 
             else -> {
                 val forms = IcuMessages.requiredPluralForms(language = language.code, message = message)
-                val unknown = IcuMessages.placeholders(message) - IcuMessages.placeholders(defaults.of(language))
+                val unknown = IcuMessages.placeholders(message) - IcuMessages.placeholders(defaults)
                 listOfNotNull(
                     forms?.let { rejected(row, PLURAL_FORMS, language, mapOf("forms" to it)) },
                     unknown.takeIf { it.isNotEmpty() }?.let {
