@@ -18,6 +18,6 @@ A refusal of the security filter chain, which no controller sees, is the same do
 carry the challenge RFC 6750 asks for, `WWW-Authenticate: Bearer`, with `error="invalid_token"` when a token was sent
 and refused and `error="insufficient_scope"` when a valid token lacks the permission.
 
-The client translates: it loads the catalog once from `GET /translations/{language}` and formats `code` with `args`
+The client translates: it loads the catalog once from `GET /api/translations/{language}` and formats `code` with `args`
 as an ICU MessageFormat message, in its reader's language. A new error is therefore a new key in
 `src/main/resources/i18n/en.json` and `pl.json`, never a sentence in the code.
