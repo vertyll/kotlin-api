@@ -3,8 +3,10 @@ package com.vertyll.kotlinapi.translation.service
 import com.vertyll.kotlinapi.common.exception.ApiException
 import com.vertyll.kotlinapi.translation.dto.RejectedTranslationDto
 import com.vertyll.kotlinapi.translation.dto.TranslationImportResponseDto
+import com.vertyll.kotlinapi.translation.model.Language
 import com.vertyll.kotlinapi.translation.model.LocalizedText
 import com.vertyll.kotlinapi.translation.model.Translation
+import com.vertyll.kotlinapi.translation.model.TranslationStatus
 import com.vertyll.kotlinapi.translation.repository.TranslationRepository
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -53,18 +55,18 @@ class TranslationServiceTest {
     fun `update rejects invalid ICU and unknown arguments`() {
         whenever(repository.findById("greeting")).thenReturn(Optional.of(stored("greeting", "Cześć {name}", "Hi {name}")))
 
-        val invalid = assertThrows<ApiException> { service.update("greeting", LocalizedText("{name", "Hi")) }
+        val invalid = assertThrows<ApiException> { service.customize("greeting", "pl", "{name") }
         assertEquals(TranslationService.INVALID_MESSAGE, invalid.messageKey)
         assertEquals(mapOf("language" to "pl"), invalid.args)
 
         val halfInflected =
             assertThrows<ApiException> {
-                service.update("greeting", LocalizedText("{name, plural, one {a} other {b}}", "Hi"))
+                service.customize("greeting", "pl", "{name, plural, one {a} other {b}}")
             }
         assertEquals(TranslationService.PLURAL_FORMS, halfInflected.messageKey)
         assertEquals(mapOf("language" to "pl", "forms" to "one, few, many, other"), halfInflected.args)
 
-        val unknown = assertThrows<ApiException> { service.update("greeting", LocalizedText("Hej", "Hi {user}")) }
+        val unknown = assertThrows<ApiException> { service.customize("greeting", "en", "Hi {user}") }
         assertEquals(TranslationService.UNKNOWN_PLACEHOLDERS, unknown.messageKey)
         assertEquals(mapOf("language" to "en", "placeholders" to "user"), unknown.args)
     }
@@ -73,10 +75,10 @@ class TranslationServiceTest {
     fun `update stores an override`() {
         whenever(repository.findById("greeting")).thenReturn(Optional.of(stored("greeting", "Cześć {name}", "Hi {name}")))
 
-        val response = service.update("greeting", LocalizedText("Witaj {name}", "Hello {name}"))
+        val response = service.customize("greeting", "pl", "Witaj {name}")
 
-        assertTrue(response.customized)
-        assertEquals(LocalizedText("Witaj {name}", "Hello {name}"), response.messages)
+        assertEquals(listOf("pl"), response.customized)
+        assertEquals(LocalizedText("Witaj {name}", "Hi {name}"), response.messages)
     }
 
     @Test
@@ -87,15 +89,30 @@ class TranslationServiceTest {
         assertEquals(emptyMap<String, String>(), service.messages("pl"))
         assertEquals(TranslationImportResponseDto(updated = 0, unchanged = 1), imported(sheet(listOf("greeting", "", "Hi {name}"))))
 
-        val misspelled = assertThrows<ApiException> { service.update("greeting", LocalizedText("Cześć {imie}", "Hi {name}")) }
+        val misspelled = assertThrows<ApiException> { service.customize("greeting", "pl", "Cześć {imie}") }
         assertEquals(TranslationService.UNKNOWN_PLACEHOLDERS, misspelled.messageKey)
-        val emptied = assertThrows<ApiException> { service.update("greeting", LocalizedText("Cześć {name}", " ")) }
+        val emptied = assertThrows<ApiException> { service.customize("greeting", "pl", " ") }
         assertEquals(TranslationService.EMPTY_MESSAGE, emptied.messageKey)
-        service.update("greeting", LocalizedText("Cześć {name}", "Hi {name}"))
+        service.customize("greeting", "pl", "Cześć {name}")
         service.synchronize(mapOf("greeting" to LocalizedText("", "Hello {name}")))
 
         assertEquals(LocalizedText("Cześć {name}", "Hello {name}"), greeting.messages())
-        assertTrue(greeting.customized)
+        assertTrue(greeting.text(Language.PL).isCustomized())
+    }
+
+    @Test
+    fun `the list is narrowed to a status, and an outdated override says what its default was`() {
+        val greeting = stored("greeting", "Cześć", "Hi")
+        val farewell = stored("farewell", "", "Bye")
+        whenever(repository.findAll()).thenReturn(listOf(greeting, farewell))
+        whenever(repository.findAll(Sort.by("key"))).thenReturn(listOf(farewell, greeting))
+        greeting.customize(Language.PL, "Witaj", now)
+        service.synchronize(mapOf("greeting" to LocalizedText("Hej", "Hi"), "farewell" to LocalizedText("", "Bye")))
+
+        assertEquals(listOf("farewell"), service.findAll(TranslationStatus.MISSING).map { it.key })
+        assertEquals(listOf("greeting"), service.findAll(TranslationStatus.CUSTOMIZED).map { it.key })
+        assertEquals(listOf(mapOf("pl" to "Cześć")), service.findAll(TranslationStatus.OUTDATED).map { it.outdated })
+        assertEquals(2, service.findAll().size)
     }
 
     @Test
@@ -117,7 +134,7 @@ class TranslationServiceTest {
     fun `unknown key is not found`() {
         whenever(repository.findById(any())).thenReturn(Optional.empty())
 
-        val ex = assertThrows<ApiException> { service.reset("missing") }
+        val ex = assertThrows<ApiException> { service.reset("missing", "pl") }
 
         assertEquals(TranslationService.TRANSLATION_NOT_FOUND, ex.messageKey)
     }
@@ -131,7 +148,7 @@ class TranslationServiceTest {
         val response = imported(service.exportSpreadsheet())
 
         assertEquals(TranslationImportResponseDto(updated = 0, unchanged = 1), response)
-        assertFalse(greeting.customized)
+        assertFalse(greeting.isIn(TranslationStatus.CUSTOMIZED))
     }
 
     @Test

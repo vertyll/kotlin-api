@@ -13,14 +13,6 @@ data class LocalizedText(
 
     fun has(language: Language): Boolean = of(language).isNotBlank()
 
-    fun replacingDefaults(
-        oldDefaults: LocalizedText,
-        newDefaults: LocalizedText,
-    ) = LocalizedText(
-        pl = if (pl == oldDefaults.pl) newDefaults.pl else pl,
-        en = if (en == oldDefaults.en) newDefaults.en else en,
-    )
-
     fun trimmed() = LocalizedText(pl = pl.trim(), en = en.trim())
 
     companion object {

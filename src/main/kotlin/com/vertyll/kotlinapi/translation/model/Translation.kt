@@ -1,6 +1,8 @@
 package com.vertyll.kotlinapi.translation.model
 
+import jakarta.persistence.AttributeOverride
 import jakarta.persistence.Column
+import jakarta.persistence.Embedded
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
@@ -8,7 +10,7 @@ import java.time.Instant
 
 /**
  * One catalogue entry: the message clients render and the shipped default it falls back to.
- * An admin's override survives a new default until it is reset.
+ * Each language is overridden on its own, and an override survives a new default until it is reset.
  */
 @Entity
 @Table(name = "translation")
@@ -19,33 +21,40 @@ class Translation(
     defaults: LocalizedText,
     now: Instant,
 ) {
-    @Column(name = "message_pl", nullable = false)
-    var messagePl: String = defaults.pl
-        protected set
+    @Embedded
+    @AttributeOverride(name = "message", column = Column(name = "message_pl", nullable = false))
+    @AttributeOverride(name = "defaultMessage", column = Column(name = "default_pl", nullable = false))
+    @AttributeOverride(name = "overriddenDefault", column = Column(name = "overridden_default_pl"))
+    private val pl: TranslationText = TranslationText(defaults.pl)
 
-    @Column(name = "message_en", nullable = false)
-    var messageEn: String = defaults.en
-        protected set
-
-    @Column(name = "default_pl", nullable = false)
-    var defaultPl: String = defaults.pl
-        protected set
-
-    @Column(name = "default_en", nullable = false)
-    var defaultEn: String = defaults.en
-        protected set
-
-    @Column(nullable = false)
-    var customized: Boolean = false
-        protected set
+    @Embedded
+    @AttributeOverride(name = "message", column = Column(name = "message_en", nullable = false))
+    @AttributeOverride(name = "defaultMessage", column = Column(name = "default_en", nullable = false))
+    @AttributeOverride(name = "overriddenDefault", column = Column(name = "overridden_default_en"))
+    private val en: TranslationText = TranslationText(defaults.en)
 
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = now
         protected set
 
-    fun messages(): LocalizedText = LocalizedText(pl = messagePl, en = messageEn)
+    fun text(language: Language): TranslationText =
+        when (language) {
+            Language.PL -> pl
+            Language.EN -> en
+        }
 
-    fun defaults(): LocalizedText = LocalizedText(pl = defaultPl, en = defaultEn)
+    fun messages(): LocalizedText = LocalizedText(pl = pl.message, en = en.message)
+
+    fun defaults(): LocalizedText = LocalizedText(pl = pl.defaultMessage, en = en.defaultMessage)
+
+    fun isIn(status: TranslationStatus): Boolean =
+        Language.entries.map(::text).any { text ->
+            when (status) {
+                TranslationStatus.MISSING -> text.message.isBlank()
+                TranslationStatus.CUSTOMIZED -> text.isCustomized()
+                TranslationStatus.OUTDATED -> text.isOutdated()
+            }
+        }
 
     fun refreshDefaults(
         newDefaults: LocalizedText,
@@ -54,26 +63,24 @@ class Translation(
         if (newDefaults == defaults()) {
             return
         }
-        val refreshed = messages().replacingDefaults(oldDefaults = defaults(), newDefaults = newDefaults)
-        defaultPl = newDefaults.pl
-        defaultEn = newDefaults.en
-        messagePl = refreshed.pl
-        messageEn = refreshed.en
-        customized = refreshed != newDefaults
+        Language.entries.forEach { text(it).refreshDefault(newDefaults.of(it)) }
         updatedAt = now
     }
 
     fun customize(
-        messages: LocalizedText,
+        language: Language,
+        message: String,
         now: Instant,
     ) {
-        messagePl = messages.pl
-        messageEn = messages.en
-        customized = messages != defaults()
+        text(language).customize(message)
         updatedAt = now
     }
 
-    fun reset(now: Instant) {
-        customize(defaults(), now)
+    fun reset(
+        language: Language,
+        now: Instant,
+    ) {
+        text(language).reset()
+        updatedAt = now
     }
 }

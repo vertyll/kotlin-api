@@ -3,6 +3,7 @@ package com.vertyll.kotlinapi.translation.controller
 import com.vertyll.kotlinapi.translation.dto.TranslationImportResponseDto
 import com.vertyll.kotlinapi.translation.dto.TranslationRequestDto
 import com.vertyll.kotlinapi.translation.dto.TranslationResponseDto
+import com.vertyll.kotlinapi.translation.model.TranslationStatus
 import com.vertyll.kotlinapi.translation.service.TranslationService
 import com.vertyll.kotlinapi.translation.service.TranslationSpreadsheet
 import io.swagger.v3.oas.annotations.Operation
@@ -10,7 +11,6 @@ import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
 import org.springframework.http.ContentDisposition
 import org.springframework.http.HttpHeaders
-import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 
@@ -34,8 +33,10 @@ class TranslationAdminController(
     private val translationService: TranslationService,
 ) {
     @GetMapping
-    @Operation(summary = "List every translation with its default")
-    fun findAll(): List<TranslationResponseDto> = translationService.findAll()
+    @Operation(summary = "List every translation with its default, or those in a status in any language")
+    fun findAll(
+        @RequestParam(required = false) status: TranslationStatus?,
+    ): List<TranslationResponseDto> = translationService.findAll(status)
 
     @GetMapping("/export")
     @Operation(summary = "Download the catalogue as an XLSX sheet")
@@ -58,19 +59,18 @@ class TranslationAdminController(
         @RequestParam("file") file: MultipartFile,
     ): TranslationImportResponseDto = file.inputStream.use(translationService::importSpreadsheet)
 
-    @PutMapping("/{key}")
-    @Operation(summary = "Override a message")
-    fun update(
+    @PutMapping("/{key}/{language}")
+    @Operation(summary = "Override the message of one language")
+    fun customize(
         @PathVariable key: String,
+        @PathVariable language: String,
         @RequestBody @Valid request: TranslationRequestDto,
-    ): TranslationResponseDto = translationService.update(key, request.toLocalizedText())
+    ): TranslationResponseDto = translationService.customize(key = key, languageCode = language, message = request.text)
 
-    @DeleteMapping("/{key}/customization")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @Operation(summary = "Restore the shipped default")
+    @DeleteMapping("/{key}/{language}")
+    @Operation(summary = "Restore the shipped default of one language")
     fun reset(
         @PathVariable key: String,
-    ) {
-        translationService.reset(key)
-    }
+        @PathVariable language: String,
+    ): TranslationResponseDto = translationService.reset(key, language)
 }

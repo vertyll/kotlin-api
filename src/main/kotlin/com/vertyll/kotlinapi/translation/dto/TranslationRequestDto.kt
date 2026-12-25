@@ -5,9 +5,5 @@ import jakarta.validation.constraints.Size
 
 data class TranslationRequestDto(
     @field:Size(max = LocalizedText.MAX_LENGTH, message = "validation.translation.tooLong")
-    val pl: String,
-    @field:Size(max = LocalizedText.MAX_LENGTH, message = "validation.translation.tooLong")
-    val en: String,
-) {
-    fun toLocalizedText() = LocalizedText(pl, en)
-}
+    val text: String,
+)
