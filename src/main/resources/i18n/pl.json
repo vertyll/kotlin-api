@@ -1,6 +1,7 @@
 {
   "errors.common.validationFailed": "Błąd walidacji",
   "errors.common.badRequest": "Nieprawidłowe żądanie",
+  "errors.common.notFound": "Nie znaleziono",
   "errors.common.unexpected": "Wystąpił nieoczekiwany błąd",
   "errors.auth.accessDenied": "Brak uprawnień do tej operacji",
   "errors.auth.authenticationRequired": "Wymagane zalogowanie",

@@ -25,13 +25,13 @@ The contract between the code and an administrator:
 
 A key needs a text in one language only, and the application starts without the other. A new error is a new key in one
 of the files. The catalog leaves the text out for a reader of the other language, who sees the key itself, such as
-`common.save`, until an administrator fills it in through `PUT /api/admin/translations/{key}/{language}` or an import.
+`common.save`, until an administrator fills it in through `PUT /admin/translations/{key}/{language}` or an import.
 It is never taken from the other language: that would look finished, while a key shows what is missing. A key with no
 text in any language is a mistake, and the application does not start.
 
 Each language is on its own: a text filled in or changed in Polish does not stop the English one from following its
 default at the next deployment. Each is also saved and given back its default on its own, with `PUT` and `DELETE` on
-`/api/admin/translations/{key}/{language}`.
+`/admin/translations/{key}/{language}`.
 
 ## Outdated overrides
 
@@ -43,9 +43,9 @@ The answer carries the old default and the new one, and the administrator decide
 - to take the new default, by giving the override up.
 
 An override equal to its default is none, so a new default that says the same as the override ends it. A text filled
-in where the language had no default is outdated once the code ships one. `GET /api/admin/translations` answers with
-the keys in `items`, each with its `translations`, one for each language: the `text` shown, the `defaultText`, whether
-it is `customized`, and the `overriddenDefault` of an outdated one; and `?status=` lists only the texts that are
+in where the language had no default is outdated once the code ships one. `GET /admin/translations` answers with
+the keys in `items`, each with its `translations`, one for each language: the `text` shown, the `default_text`, whether
+it is `customized`, and the `overridden_default` of an outdated one; and `?status=` lists only the texts that are
 `MISSING`, `OUTDATED` or `CUSTOMIZED`.
 
 Overrides made before this was recorded count from the default they had at that moment, so they become outdated only
@@ -66,8 +66,8 @@ Whether a text without a parameter still says enough is for the person who write
 
 ## Spreadsheet export and import
 
-`GET /api/admin/translations/export` gives the whole catalog as an XLSX sheet, a row per key with the columns `key, pl,
-en`, and `POST /api/admin/translations/import` takes an edited copy back, in the field `file` of a multipart form.
+`GET /admin/translations/export` gives the whole catalog as an XLSX sheet, a row per key with the columns `key, pl,
+en`, and `POST /admin/translations/imports` takes an edited copy back, in the field `file` of a multipart form.
 
 The import takes all of the file or nothing. Every row is checked first, and when anything is wrong the answer is `400`
 with `errors.translation.import.rejected`, whose `args` list every error at once, so the file is corrected once:
@@ -92,7 +92,7 @@ The answer to an import that was taken counts the keys, `updated` and `unchanged
 
 ## Who reads it
 
-A client loads one language from `GET /api/translations/{language}`, which is public and answers
+A client loads one language from `GET /translations/{language}`, which is public and answers
 `{ "language": "pl", "entries": { "common.save": "Zapisz" } }`, and renders the `code` of every
 problem document with it, so an administrator corrects a text without a release of the client. The answer carries an
 `ETag` and `Cache-Control: no-cache`, so a browser asks each time whether the texts have changed, and gets an empty

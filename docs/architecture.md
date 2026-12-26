@@ -21,6 +21,16 @@ lists every endpoint with its request and response.
 Access is decided in two places: `SecurityConfig` admits the public paths and requires a signed-in user for the rest,
 and `@PreAuthorize("hasRole('ADMIN')")` guards the admin endpoints.
 
+The endpoints keep to one shape:
+
+- The paths stand at the root, without a version or an `/api` prefix; the address the API is served at belongs to the
+  deployment.
+- Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
+  (`spring.jackson.property-naming-strategy`), and the constants of an enumeration in `UPPER_SNAKE_CASE`.
+- An identifier is a string in JSON, whatever the database keeps; a path whose identifier is no identifier answers
+  `404`.
+- A list is an object with `items` (`ListResponseDto`), so a page can be added without breaking a client.
+
 ## Accounts mirror Keycloak
 
 Keycloak owns the person: credentials, email, name and realm roles. The `user` table holds a copy keyed by the Keycloak

@@ -75,7 +75,7 @@ The session lives in Redis for ten hours, and its access token is refreshed once
 
 ## Signing out
 
-`POST /api/auth/logout` revokes the refresh token at Keycloak, which ends the Keycloak session, and invalidates the
+`POST /auth/logout` revokes the refresh token at Keycloak, which ends the Keycloak session, and invalidates the
 local one.
 
 ## Cross-site requests

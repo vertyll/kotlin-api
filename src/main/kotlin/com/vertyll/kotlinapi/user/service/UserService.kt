@@ -46,7 +46,7 @@ class UserService(
 
     private fun mapToDto(user: User): UserResponseDto =
         UserResponseDto(
-            id = checkNotNull(user.id),
+            id = checkNotNull(user.id).toString(),
             keycloakId = user.keycloakId,
             username = user.username,
             email = user.email,

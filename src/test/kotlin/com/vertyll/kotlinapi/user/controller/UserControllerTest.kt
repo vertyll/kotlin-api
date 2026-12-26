@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.jwt.Jwt
 import java.time.Instant
 
 class UserControllerTest {
-    private val dto = UserResponseDto(1L, "subject", "ada", "ada@kotlin-api.local", setOf("USER"))
+    private val dto = UserResponseDto("1", "subject", "ada", "ada@kotlin-api.local", setOf("USER"))
 
     @Test
     fun `me synchronizes the account from the token`() {

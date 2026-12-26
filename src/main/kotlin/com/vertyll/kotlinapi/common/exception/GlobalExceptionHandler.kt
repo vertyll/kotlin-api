@@ -10,6 +10,7 @@ import org.springframework.validation.FieldError
 import org.springframework.web.ErrorResponse
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 
@@ -29,16 +30,19 @@ class GlobalExceptionHandler {
         val errors = linkedMapOf<String, MutableList<String>>()
         val args = linkedMapOf<String, MutableMap<String, Any>>()
         ex.bindingResult.fieldErrors.forEach { error ->
-            errors.getOrPut(error.field) { mutableListOf() }.add(error.defaultMessage ?: INVALID_VALUE)
+            val field = nameInJson(error.field)
+            errors.getOrPut(field) { mutableListOf() }.add(error.defaultMessage ?: INVALID_VALUE)
             val attributes = constraintArguments(error)
             if (attributes.isNotEmpty()) {
-                args.getOrPut(error.field) { linkedMapOf() }.putAll(attributes)
+                args.getOrPut(field) { linkedMapOf() }.putAll(attributes)
             }
         }
         return Problems.of(HttpStatus.BAD_REQUEST, VALIDATION_FAILED, args).apply {
             setProperty(Problems.ERRORS_PROPERTY, errors)
         }
     }
+
+    private fun nameInJson(field: String): String = field.replace(WORD_START, "_").lowercase()
 
     private fun constraintArguments(error: FieldError): Map<String, Any> =
         if (error.contains(ConstraintViolation::class.java)) {
@@ -50,7 +54,16 @@ class GlobalExceptionHandler {
             emptyMap()
         }
 
-    @ExceptionHandler(HttpMessageNotReadableException::class, MethodArgumentTypeMismatchException::class)
+    /** A path whose identifier is no identifier leads to nothing, as one of an entry that does not exist. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException::class)
+    fun handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ProblemDetail =
+        if (ex.parameter.hasParameterAnnotation(PathVariable::class.java)) {
+            Problems.of(HttpStatus.NOT_FOUND, NOT_FOUND)
+        } else {
+            handleUnreadableRequest(ex)
+        }
+
+    @ExceptionHandler(HttpMessageNotReadableException::class)
     fun handleUnreadableRequest(ex: Exception): ProblemDetail {
         log.debug("Unreadable request: {}", ex.message)
         return Problems.of(HttpStatus.BAD_REQUEST, BAD_REQUEST)
@@ -76,9 +89,11 @@ class GlobalExceptionHandler {
     companion object {
         const val VALIDATION_FAILED = "errors.common.validationFailed"
         const val BAD_REQUEST = "errors.common.badRequest"
+        const val NOT_FOUND = "errors.common.notFound"
         const val UNEXPECTED = "errors.common.unexpected"
         const val INVALID_VALUE = "validation.invalid"
         const val ACCESS_DENIED = "errors.auth.accessDenied"
+        private val WORD_START = Regex("(?<=[a-z0-9])(?=[A-Z])")
         private val CONSTRAINT_METADATA = setOf("message", "groups", "payload")
     }
 }

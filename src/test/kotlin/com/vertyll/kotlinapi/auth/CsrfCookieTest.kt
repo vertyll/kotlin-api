@@ -51,7 +51,7 @@ internal fun setCookies(port: Int): List<String> =
     HttpClient.newHttpClient().use { http ->
         http
             .send(
-                HttpRequest.newBuilder(URI.create("http://localhost:$port/api/auth/session")).build(),
+                HttpRequest.newBuilder(URI.create("http://localhost:$port/auth/session")).build(),
                 HttpResponse.BodyHandlers.discarding(),
             ).headers()
             .allValues(HttpHeaders.SET_COOKIE)

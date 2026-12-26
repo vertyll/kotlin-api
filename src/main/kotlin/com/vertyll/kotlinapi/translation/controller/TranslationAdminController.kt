@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 
 @RestController
-@RequestMapping("/api/admin/translations")
+@RequestMapping("/admin/translations")
 @PreAuthorize("hasRole('ADMIN')")
 @Tag(name = "Translations admin", description = "Catalogue management")
 class TranslationAdminController(
@@ -54,7 +54,7 @@ class TranslationAdminController(
                     .toString(),
             ).body(translationService.exportSpreadsheet())
 
-    @PostMapping("/import", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PostMapping("/imports", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @Operation(summary = "Override messages from an XLSX sheet, all of them or none")
     fun import(
         @RequestParam("file") file: MultipartFile,

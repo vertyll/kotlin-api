@@ -14,7 +14,7 @@ import tools.jackson.databind.ObjectMapper
 import java.security.MessageDigest
 
 @RestController
-@RequestMapping("/api/translations")
+@RequestMapping("/translations")
 @Tag(name = "Translations", description = "ICU MessageFormat catalogue for clients")
 class TranslationController(
     private val translationService: TranslationService,

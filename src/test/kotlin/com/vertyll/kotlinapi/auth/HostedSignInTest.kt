@@ -184,13 +184,13 @@ class HostedSignInTest {
         val browser = signedIn(LIFETIME_SECONDS)
 
         assertThat(users.findByKeycloakId(SUBJECT)).isPresent
-        assertThat(browser.send(mvc.get().uri("/api/auth/session")))
+        assertThat(browser.send(mvc.get().uri("/auth/session")))
             .hasStatusOk()
             .bodyJson()
             .extractingPath("$.email")
             .isEqualTo(EMAIL)
-        assertThat(browser.send(mvc.get().uri("/api/users/me"))).hasStatusOk()
-        assertThat(mvc.get().uri("/api/users/me")).hasStatus(HttpStatus.UNAUTHORIZED)
+        assertThat(browser.send(mvc.get().uri("/users/me"))).hasStatusOk()
+        assertThat(mvc.get().uri("/users/me")).hasStatus(HttpStatus.UNAUTHORIZED)
     }
 
     @Test
@@ -202,14 +202,14 @@ class HostedSignInTest {
 
         assertThat(callback.response.redirectedUrl).endsWith("error=sign_in_failed")
         verify(keycloakSessions).revoke(REFRESH_TOKEN)
-        assertThat(browser.send(mvc.get().uri("/api/auth/session"))).hasStatus(HttpStatus.NO_CONTENT)
+        assertThat(browser.send(mvc.get().uri("/auth/session"))).hasStatus(HttpStatus.NO_CONTENT)
     }
 
     @Test
     fun `a client with its own token calls the API without a session`() {
         signedIn(LIFETIME_SECONDS)
 
-        assertThat(mvc.get().uri("/api/users/me").header("Authorization", "Bearer $ACCESS_TOKEN")).hasStatusOk()
+        assertThat(mvc.get().uri("/users/me").header("Authorization", "Bearer $ACCESS_TOKEN")).hasStatusOk()
     }
 
     @Test
@@ -217,7 +217,7 @@ class HostedSignInTest {
         whenever(refreshTokens.getTokenResponse(any())).thenReturn(tokenResponse(REFRESHED_ACCESS_TOKEN, LIFETIME_SECONDS))
         val browser = signedIn(EXPIRING_SECONDS)
 
-        assertThat(browser.send(mvc.get().uri("/api/users/me"))).hasStatusOk()
+        assertThat(browser.send(mvc.get().uri("/users/me"))).hasStatusOk()
         verify(refreshTokens).getTokenResponse(any())
     }
 
@@ -227,8 +227,8 @@ class HostedSignInTest {
             .thenThrow(OAuth2AuthorizationException(OAuth2Error(OAuth2ErrorCodes.INVALID_GRANT)))
         val browser = signedIn(EXPIRING_SECONDS)
 
-        assertThat(browser.send(mvc.get().uri("/api/users/me"))).hasStatus(HttpStatus.UNAUTHORIZED)
-        assertThat(browser.send(mvc.get().uri("/api/auth/session"))).hasStatus(HttpStatus.NO_CONTENT)
+        assertThat(browser.send(mvc.get().uri("/users/me"))).hasStatus(HttpStatus.UNAUTHORIZED)
+        assertThat(browser.send(mvc.get().uri("/auth/session"))).hasStatus(HttpStatus.NO_CONTENT)
     }
 
     @Test
@@ -237,7 +237,7 @@ class HostedSignInTest {
 
         assertThat(browser.send(mvc.post().uri(LOGOUT_PATH))).hasStatus(HttpStatus.FORBIDDEN)
         verify(keycloakSessions, never()).revoke(REFRESH_TOKEN)
-        assertThat(browser.send(mvc.get().uri("/api/auth/session"))).hasStatus(HttpStatus.OK)
+        assertThat(browser.send(mvc.get().uri("/auth/session"))).hasStatus(HttpStatus.OK)
     }
 
     @Test
@@ -263,7 +263,7 @@ class HostedSignInTest {
             browser.send(
                 mvc
                     .post()
-                    .uri("/api/users/me")
+                    .uri("/users/me")
                     .header(CSRF_HEADER, browser.csrfToken())
                     .header("Sec-Fetch-Site", "cross-site"),
             ),
@@ -277,7 +277,7 @@ class HostedSignInTest {
         assertThat(browser.send(mvc.post().uri(LOGOUT_PATH).header(CSRF_HEADER, browser.csrfToken())))
             .hasStatus(HttpStatus.NO_CONTENT)
         verify(keycloakSessions).revoke(REFRESH_TOKEN)
-        assertThat(browser.send(mvc.get().uri("/api/auth/session"))).hasStatus(HttpStatus.NO_CONTENT)
+        assertThat(browser.send(mvc.get().uri("/auth/session"))).hasStatus(HttpStatus.NO_CONTENT)
     }
 
     @Test
@@ -294,7 +294,7 @@ class HostedSignInTest {
             ),
         ).hasStatus(HttpStatus.FORBIDDEN)
         verify(keycloakSessions, never()).revoke(REFRESH_TOKEN)
-        assertThat(browser.send(mvc.get().uri("/api/auth/session"))).hasStatus(HttpStatus.OK)
+        assertThat(browser.send(mvc.get().uri("/auth/session"))).hasStatus(HttpStatus.OK)
     }
 
     @Test
@@ -433,7 +433,7 @@ class HostedSignInTest {
         private const val CHALLENGE_LENGTH = 43
         private const val LIFETIME_SECONDS = 300L
         private const val EXPIRING_SECONDS = 5L
-        private const val LOGOUT_PATH = "/api/auth/logout"
+        private const val LOGOUT_PATH = "/auth/logout"
         private const val CSRF_COOKIE = "__Host-XSRF-TOKEN"
         private const val CSRF_HEADER = "X-XSRF-TOKEN"
     }

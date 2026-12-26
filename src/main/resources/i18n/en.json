@@ -1,6 +1,7 @@
 {
   "errors.common.validationFailed": "Validation failed",
   "errors.common.badRequest": "Bad request",
+  "errors.common.notFound": "Not found",
   "errors.common.unexpected": "An unexpected error occurred",
   "errors.auth.accessDenied": "You do not have permission to perform this action",
   "errors.auth.authenticationRequired": "Authentication required",

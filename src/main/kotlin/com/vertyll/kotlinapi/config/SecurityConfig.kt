@@ -57,11 +57,10 @@ class SecurityConfig(
                 requests
                     .requestMatchers(
                         "/auth/**",
-                        "/api/auth/**",
                         "/legal/**",
                         "/actuator/health/**",
-                        "/api/translations/**",
-                        "/api/roles/types",
+                        "/translations/**",
+                        "/roles/types",
                         "/v3/api-docs/**",
                         "/swagger-ui/**",
                         "/swagger-ui.html",

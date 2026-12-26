@@ -51,7 +51,7 @@ class GlobalExceptionHandlerTest {
             listOf(
                 FieldError("object", "password", "validation.password.required"),
                 FieldError("object", "password", "validation.password.tooShort"),
-                FieldError("object", "email", "validation.email.invalid"),
+                FieldError("object", "contactEmail", "validation.email.invalid"),
             )
         `when`(ex.bindingResult).thenReturn(bindingResult)
         `when`(bindingResult.fieldErrors).thenReturn(errors)
@@ -63,7 +63,7 @@ class GlobalExceptionHandlerTest {
         assertEquals(
             mapOf(
                 "password" to listOf("validation.password.required", "validation.password.tooShort"),
-                "email" to listOf("validation.email.invalid"),
+                "contact_email" to listOf("validation.email.invalid"),
             ),
             problem.property(Problems.ERRORS_PROPERTY),
         )
