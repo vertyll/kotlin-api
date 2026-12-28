@@ -24,6 +24,7 @@ class KotlinApiApplicationTests(
         assertThat(mvc.get().uri("/v3/api-docs"))
             .hasStatusOk()
             .bodyText()
+            .contains("\"x-api-id\"", "\"x-audience\"")
             .contains("\"/users/me\"", "\"/admin/translations/imports\"", "\"default_text\"", "\"updated_at\"")
             .doesNotContain("\"/api/", "\"defaultText\"", "\"updatedAt\"")
     }
