@@ -44,6 +44,13 @@ A role may gain a value without the API being broken, so the description lists t
 `examples` after the words "Extensible enum.", not as a closed `enum`: a client has a default for one it does not
 know. `OpenEnumerations` does it, for the types `OpenApiConfig` names.
 
+`KotlinApiApplicationTests` writes the description to `build/openapi/openapi.json`, and CI lints it with Spectral by
+the rules in `config/spectral/ruleset.yaml`, most of which follow the Zalando guidelines. By hand, after the tests:
+
+```bash
+npx --yes @stoplight/spectral-cli@6.17.1 lint build/openapi/openapi.json --ruleset config/spectral/ruleset.yaml --fail-severity warn
+```
+
 ## Accounts mirror Keycloak
 
 Keycloak owns the person: credentials, email, name and realm roles. The `user` table holds a copy keyed by the Keycloak

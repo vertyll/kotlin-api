@@ -61,6 +61,7 @@ Showcase Kotlin and Spring Boot API.
 
 - Docker for development environment.
 - Detekt for static code analysis.
+- Spectral for linting the OpenAPI description.
 - ktlint for code formatting.
 
 ## Documentation

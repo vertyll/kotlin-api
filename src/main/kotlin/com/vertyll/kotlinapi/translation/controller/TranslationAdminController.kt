@@ -66,7 +66,7 @@ class TranslationAdminController(
         @PathVariable key: String,
         @PathVariable language: String,
         @RequestBody @Valid request: TranslationRequestDto,
-    ): TranslationResponseDto = translationService.customize(key = key, languageCode = language, message = request.text)
+    ): TranslationResponseDto = translationService.customize(key = key, languageCode = language, message = request.text.trim())
 
     @DeleteMapping("/{key}/{language}")
     @Operation(summary = "Restore the shipped default of one language")

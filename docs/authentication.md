@@ -66,7 +66,7 @@ A request without a token is answered `401` with `WWW-Authenticate: Bearer`, one
 problem document ([Error responses](mechanisms/error-responses.md)).
 
 Keycloak is called, for its metadata, its keys and its tokens, with the timeouts of `spring.http.clients`: five seconds
-to connect and thirty to answer.
+to connect and ten to answer.
 
 ## Sessions and refreshing
 

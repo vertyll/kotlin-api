@@ -13,6 +13,9 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.assertj.MockMvcTester
+import java.nio.file.Path
+import kotlin.io.path.createParentDirectories
+import kotlin.io.path.writeText
 
 @SpringBootTest(properties = ["springdoc.api-docs.enabled=true"])
 @AutoConfigureMockMvc
@@ -21,6 +24,16 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester
 class KotlinApiApplicationTests(
     @Autowired private val mvc: MockMvcTester,
 ) {
+    @Test
+    fun `the description of the API is written out for the linter`() {
+        assertThat(mvc.get().uri("/v3/api-docs"))
+            .hasStatusOk()
+            .bodyText()
+            .satisfies({ DESCRIPTION.createParentDirectories().writeText(it) })
+
+        assertThat(DESCRIPTION).isNotEmptyFile()
+    }
+
     @Test
     fun `the description of the API names the paths and fields as the API does`() {
         assertThat(mvc.get().uri("/v3/api-docs"))
@@ -76,6 +89,42 @@ class KotlinApiApplicationTests(
     }
 
     @Test
+    fun `a required field left out or null is named`() {
+        listOf("{}", """{"text": null}""").forEach { body ->
+            assertThat(
+                mvc
+                    .put()
+                    .uri("/admin/translations/common.save/en")
+                    .with(administrator())
+                    .with(csrf())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body),
+            ).hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .extractingPath("$.errors.text")
+                .asArray()
+                .hasSize(1)
+        }
+    }
+
+    @Test
+    fun `the spaces around a text are not kept`() {
+        assertThat(
+            mvc
+                .put()
+                .uri("/admin/translations/errors.common.validationFailed/en")
+                .with(administrator())
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"text": " Keep "}"""),
+        ).hasStatusOk()
+            .bodyJson()
+            .extractingPath("$.translations[?(@.language == 'en')].text")
+            .asArray()
+            .containsExactly("Keep")
+    }
+
+    @Test
     fun `a translation is written in snake case`() {
         assertThat(mvc.get().uri("/admin/translations").with(administrator()))
             .hasStatusOk()
@@ -91,4 +140,8 @@ class KotlinApiApplicationTests(
     }
 
     private fun administrator() = jwt().authorities(SimpleGrantedAuthority("ROLE_ADMIN"))
+
+    private companion object {
+        private val DESCRIPTION: Path = Path.of("build", "openapi", "openapi.json")
+    }
 }

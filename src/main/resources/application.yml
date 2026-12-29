@@ -13,7 +13,7 @@ spring:
   http:
     clients:
       connect-timeout: 5s
-      read-timeout: 30s
+      read-timeout: 10s
   jpa:
     open-in-view: false
     hibernate:

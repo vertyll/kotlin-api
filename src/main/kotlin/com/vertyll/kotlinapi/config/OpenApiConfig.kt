@@ -4,7 +4,6 @@ import com.vertyll.kotlinapi.role.enums.RoleType
 import io.swagger.v3.core.converter.ModelConverter
 import io.swagger.v3.core.jackson.ModelResolver
 import io.swagger.v3.oas.annotations.OpenAPIDefinition
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType
 import io.swagger.v3.oas.annotations.extensions.Extension
 import io.swagger.v3.oas.annotations.extensions.ExtensionProperty
@@ -45,7 +44,6 @@ import tools.jackson.databind.json.JsonMapper
     scheme = "bearer",
     type = SecuritySchemeType.HTTP,
     bearerFormat = "JWT",
-    `in` = SecuritySchemeIn.HEADER,
 )
 class OpenApiConfig {
     /** Names the fields in the description as the API writes them; springdoc reads the models with a mapper of its own. */
@@ -57,7 +55,7 @@ class OpenApiConfig {
                 .builder()
                 .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
                 .build(),
-        )
+        ).openapi31(true)
 
     /** The values of these may grow without the API being broken; a client has a default for one it does not know. */
     @Bean

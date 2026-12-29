@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import tools.jackson.module.kotlin.KotlinInvalidNullException
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -63,8 +64,22 @@ class GlobalExceptionHandler {
             handleUnreadableRequest(ex)
         }
 
+    /**
+     * A required field left out, or `null`, stops the body from being read, as a non-null type holds
+     * neither; it is named like a field the validation rejects.
+     */
     @ExceptionHandler(HttpMessageNotReadableException::class)
-    fun handleUnreadableRequest(ex: Exception): ProblemDetail {
+    fun handleUnreadableBody(ex: HttpMessageNotReadableException): ProblemDetail {
+        val missing = (ex.cause as? KotlinInvalidNullException)?.path?.mapNotNull { it.propertyName }.orEmpty()
+        if (missing.isEmpty()) {
+            return handleUnreadableRequest(ex)
+        }
+        return Problems.of(HttpStatus.BAD_REQUEST, VALIDATION_FAILED).apply {
+            setProperty(Problems.ERRORS_PROPERTY, mapOf(missing.joinToString(".") to listOf(INVALID_VALUE)))
+        }
+    }
+
+    private fun handleUnreadableRequest(ex: Exception): ProblemDetail {
         log.debug("Unreadable request: {}", ex.message)
         return Problems.of(HttpStatus.BAD_REQUEST, BAD_REQUEST)
     }
