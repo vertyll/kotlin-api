@@ -8,6 +8,8 @@ spring:
       enabled: true
   jackson:
     property-naming-strategy: SNAKE_CASE
+    deserialization:
+      fail-on-unknown-properties: true
   http:
     clients:
       connect-timeout: 5s
@@ -47,6 +49,8 @@ spring:
 server:
   port: 8080
   shutdown: graceful
+  compression:
+    enabled: true
   servlet:
     session:
       timeout: 10h

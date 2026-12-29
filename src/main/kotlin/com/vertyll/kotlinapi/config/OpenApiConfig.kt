@@ -26,7 +26,7 @@ import tools.jackson.databind.json.JsonMapper
     info =
         Info(
             title = "Kotlin API",
-            version = "2.0.0",
+            version = "2.1.0",
             description = "The users, their roles and the translations",
             contact = Contact(name = "Vertyll", url = "https://github.com/vertyll/kotlin-api"),
             extensions = [
@@ -40,8 +40,8 @@ import tools.jackson.databind.json.JsonMapper
         ),
 )
 @SecurityScheme(
-    name = "bearerAuth",
-    description = "JWT auth description",
+    name = OperationDescriptions.BEARER,
+    description = "An access token of Keycloak; the browser is signed in by its session cookie instead",
     scheme = "bearer",
     type = SecuritySchemeType.HTTP,
     bearerFormat = "JWT",
@@ -63,4 +63,8 @@ class OpenApiConfig {
     @Bean
     @ConditionalOnProperty("springdoc.api-docs.enabled")
     fun openEnumerations(): ModelConverter = OpenEnumerations(RoleType::class)
+
+    @Bean
+    @ConditionalOnProperty("springdoc.api-docs.enabled")
+    internal fun operationDescriptions() = OperationDescriptions()
 }

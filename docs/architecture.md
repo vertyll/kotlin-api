@@ -27,6 +27,14 @@ The endpoints keep to one shape:
   deployment.
 - Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
   (`spring.jackson.property-naming-strategy`), and the constants of an enumeration in `UPPER_SNAKE_CASE`.
+- A field the API does not know is refused with `400` rather than passed over
+  (`spring.jackson.deserialization.fail-on-unknown-properties`), so a misspelled name is found at once.
+- `OperationDescriptions` adds to the OpenAPI description of every endpoint the roles it asks for, taken from
+  `@PreAuthorize`, and the problem document it refuses with. `uid` stands for anyone signed in, and
+  `@SecurityRequirements` without a value asks for nothing. A refusal of the endpoint's own, such as `409`, is an
+  `@ApiResponse` on its method; the ones anyone expects are its `default` response.
+- An answer of 2 KB or more is compressed (`server.compression`). Tomcat leaves out one whose `ETag` is strong, so the
+  tag of the translations is weak, `W/"…"`.
 - An identifier is a string in JSON, whatever the database keeps; a path whose identifier is no identifier answers
   `404`.
 - A list is an object with `items` (`ListResponseDto`), so a page can be added without breaking a client.

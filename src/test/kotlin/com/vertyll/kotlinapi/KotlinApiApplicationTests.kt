@@ -7,7 +7,9 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Import
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.web.servlet.assertj.MockMvcTester
@@ -27,6 +29,47 @@ class KotlinApiApplicationTests(
             .contains("\"x-api-id\"", "\"x-audience\"", "Extensible enum.")
             .contains("\"/users/me\"", "\"/admin/translations/imports\"", "\"default_text\"", "\"updated_at\"")
             .doesNotContain("\"/api/", "\"defaultText\"", "\"updatedAt\"")
+    }
+
+    @Test
+    fun `the description says what an endpoint asks for and how it refuses`() {
+        val description = assertThat(mvc.get().uri("/v3/api-docs")).hasStatusOk().bodyJson()
+
+        description.extractingPath("$.paths['/users/{id}'].get.security[0].bearerAuth[0]").isEqualTo("ADMIN")
+        description.extractingPath("$.paths['/users/me'].get.security[0].bearerAuth[0]").isEqualTo("uid")
+        description.extractingPath("$.paths['/translations/{language}'].get.security").asArray().isEmpty()
+        description.extractingPath("$.paths['/translations/{language}'].get.responses['200'].headers.ETag").isNotNull()
+        description
+            .extractingPath("$.paths['/users/me'].get.responses.default.content['application/problem+json'].schema['\$ref']")
+            .isEqualTo("#/components/schemas/Problem")
+    }
+
+    @Test
+    fun `the description names the answer of every endpoint beside its refusals`() {
+        assertThat(mvc.get().uri("/v3/api-docs"))
+            .bodyJson()
+            .extractingPath("$.paths[*][*].responses")
+            .asArray()
+            .isNotEmpty()
+            .allSatisfy({ responses ->
+                assertThat((responses as Map<*, *>).keys).anySatisfy({ assertThat(it).asString().startsWith("2") })
+            })
+    }
+
+    @Test
+    fun `a field the API does not know is refused`() {
+        assertThat(
+            mvc
+                .put()
+                .uri("/admin/translations/common.save/en")
+                .with(administrator())
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"text": "Keep", "tekst": "Keep"}"""),
+        ).hasStatus(HttpStatus.BAD_REQUEST)
+            .bodyJson()
+            .extractingPath("$.code")
+            .isEqualTo("errors.common.badRequest")
     }
 
     @Test

@@ -1,6 +1,9 @@
 package com.vertyll.kotlinapi.auth
 
 import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.media.Content
+import io.swagger.v3.oas.annotations.responses.ApiResponse
+import io.swagger.v3.oas.annotations.security.SecurityRequirements
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
+@SecurityRequirements
 @RequestMapping("/auth")
 @Tag(name = "Authentication", description = "Sign-in through Keycloak's hosted pages")
 class AuthController(
@@ -28,6 +32,8 @@ class AuthController(
 
     @GetMapping("/session")
     @Operation(summary = "The signed-in user, or 204 without a session")
+    @ApiResponse(responseCode = "200", description = "The signed-in user.", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "204", description = "Nobody is signed in.", content = [Content()])
     fun session(authentication: Authentication?): ResponseEntity<SessionResponseDto> =
         (authentication as? JwtAuthenticationToken)
             ?.let { ResponseEntity.ok(SessionResponseDto.from(KeycloakIdentity.from(it.token))) }
@@ -35,6 +41,7 @@ class AuthController(
 
     @PostMapping("/logout")
     @Operation(summary = "End the session here and at Keycloak")
+    @ApiResponse(responseCode = "204", description = "No Content")
     fun logout(
         request: HttpServletRequest,
         response: HttpServletResponse,
