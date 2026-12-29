@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.security.SecurityRequirements
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.CacheControl
+import org.springframework.http.HttpHeaders
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -34,9 +35,9 @@ class TranslationController(
         description = "The texts of the language.",
         useReturnTypeSchema = true,
         headers = [
-            Header(name = "ETag", description = "Changes with the texts.", schema = Schema(type = "string")),
+            Header(name = HttpHeaders.ETAG, description = "Changes with the texts.", schema = Schema(type = "string")),
             Header(
-                name = "Cache-Control",
+                name = HttpHeaders.CACHE_CONTROL,
                 description = "Always no-cache: ask each time, with If-None-Match.",
                 schema = Schema(type = "string"),
             ),
