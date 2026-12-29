@@ -17,6 +17,7 @@ class CorsConfig(
                 allowedOrigins = listOf(frontendProperties.url)
                 allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
                 allowedHeaders = listOf("*")
+                exposedHeaders = listOf(FlowIdFilter.HEADER)
                 allowCredentials = true
             }
 

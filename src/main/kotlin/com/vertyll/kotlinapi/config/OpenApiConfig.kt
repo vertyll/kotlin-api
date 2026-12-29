@@ -1,5 +1,7 @@
 package com.vertyll.kotlinapi.config
 
+import com.vertyll.kotlinapi.role.enums.RoleType
+import io.swagger.v3.core.converter.ModelConverter
 import io.swagger.v3.core.jackson.ModelResolver
 import io.swagger.v3.oas.annotations.OpenAPIDefinition
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn
@@ -56,4 +58,9 @@ class OpenApiConfig {
                 .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
                 .build(),
         )
+
+    /** The values of these may grow without the API being broken; a client has a default for one it does not know. */
+    @Bean
+    @ConditionalOnProperty("springdoc.api-docs.enabled")
+    fun openEnumerations(): ModelConverter = OpenEnumerations(RoleType::class)
 }

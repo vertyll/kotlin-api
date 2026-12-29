@@ -21,3 +21,10 @@ and refused and `error="insufficient_scope"` when a valid token lacks the permis
 The client translates: it loads the catalog once from `GET /translations/{language}` and formats `code` with `args`
 as an ICU MessageFormat message, in its reader's language. A new error is therefore a new key in
 `src/main/resources/i18n/en.json` and `pl.json`, never a sentence in the code.
+
+## The id of a request
+
+Every response, a refusal included, returns the id its request was followed by in `X-Flow-ID`, and every line logged for
+the request has it, so whoever reports a fault can say which request it was. The id is the one the caller sent, if it is
+1 to 128 letters, digits and `/`, `+`, `_`, `-` or `=`, and a new UUID otherwise. `FlowIdFilter` takes it before
+every other filter, and `logging.pattern.correlation` prints it before the name of the logger.

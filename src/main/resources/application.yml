@@ -57,6 +57,11 @@ server:
         secure: true
         same-site: lax
 
+logging:
+  pattern:
+    # The flow id of the request a line was logged for; empty outside a request.
+    correlation: "[%X{flow_id:-}] "
+
 management:
   endpoints:
     web:

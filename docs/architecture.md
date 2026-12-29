@@ -31,6 +31,10 @@ The endpoints keep to one shape:
   `404`.
 - A list is an object with `items` (`ListResponseDto`), so a page can be added without breaking a client.
 
+A role may gain a value without the API being broken, so the description lists the values as
+`examples` after the words "Extensible enum.", not as a closed `enum`: a client has a default for one it does not
+know. `OpenEnumerations` does it, for the types `OpenApiConfig` names.
+
 ## Accounts mirror Keycloak
 
 Keycloak owns the person: credentials, email, name and realm roles. The `user` table holds a copy keyed by the Keycloak
