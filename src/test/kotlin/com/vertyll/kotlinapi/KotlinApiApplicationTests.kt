@@ -40,6 +40,9 @@ class KotlinApiApplicationTests(
         description.extractingPath("$.paths['/translations/{language}'].get.security").asArray().isEmpty()
         description.extractingPath("$.paths['/translations/{language}'].get.responses['200'].headers.ETag").isNotNull()
         description
+            .extractingPath("$.paths['/translations/{language}'].get.parameters[0].schema.format")
+            .isEqualTo("bcp47")
+        description
             .extractingPath("$.paths['/users/me'].get.responses.default.content['application/problem+json'].schema['\$ref']")
             .isEqualTo("#/components/schemas/Problem")
     }

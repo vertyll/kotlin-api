@@ -55,6 +55,23 @@ internal class OperationDescriptions :
                 .addProperty("instance", StringSchema().format("uri-reference"))
                 .addProperty("code", StringSchema().description("The key of the message to show.")),
         )
+        sayWhichFieldsAreLanguageTags(description)
+    }
+
+    private fun sayWhichFieldsAreLanguageTags(description: OpenAPI) {
+        val fields =
+            description.components.schemas.values
+                .mapNotNull { it.properties?.get(LANGUAGE) }
+        val parameters =
+            description.paths
+                .orEmpty()
+                .values
+                .asSequence()
+                .flatMap { it.readOperations() }
+                .flatMap { it.parameters.orEmpty() }
+                .filter { it.name == LANGUAGE }
+                .mapNotNull { it.schema }
+        (fields + parameters).forEach { it.format = "bcp47" }
     }
 
     private fun permissionsOf(endpoint: HandlerMethod): List<String> {
@@ -85,5 +102,6 @@ internal class OperationDescriptions :
 
         private const val ANYONE_SIGNED_IN = "uid"
         private const val PROBLEM = "Problem"
+        private const val LANGUAGE = "language"
     }
 }

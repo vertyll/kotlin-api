@@ -33,6 +33,7 @@ The endpoints keep to one shape:
   `@PreAuthorize`, and the problem document it refuses with. `uid` stands for anyone signed in, and
   `@SecurityRequirements` without a value asks for nothing. A refusal of the endpoint's own, such as `409`, is an
   `@ApiResponse` on its method; the ones anyone expects are its `default` response.
+- A field or a parameter called `language` is given the format `bcp47` by `OperationDescriptions`.
 - An answer of 2 KB or more is compressed (`server.compression`). Tomcat leaves out one whose `ETag` is strong, so the
   tag of the translations is weak, `W/"…"`.
 - An identifier is a string in JSON, whatever the database keeps; a path whose identifier is no identifier answers
