@@ -51,7 +51,7 @@ class Translation(
         Language.entries.map(::text).any { text ->
             when (status) {
                 TranslationStatus.MISSING -> text.message.isBlank()
-                TranslationStatus.CUSTOMIZED -> text.isCustomized()
+                TranslationStatus.OVERRIDDEN -> text.isCustomized()
                 TranslationStatus.OUTDATED -> text.isOutdated()
             }
         }

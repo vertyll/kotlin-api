@@ -110,7 +110,7 @@ class TranslationServiceTest {
         service.synchronize(mapOf("greeting" to LocalizedText("Hej", "Hi"), "farewell" to LocalizedText("", "Bye")))
 
         assertEquals(listOf("farewell"), service.findAll(TranslationStatus.MISSING).map { it.key })
-        assertEquals(listOf("greeting"), service.findAll(TranslationStatus.CUSTOMIZED).map { it.key })
+        assertEquals(listOf("greeting"), service.findAll(TranslationStatus.OVERRIDDEN).map { it.key })
         val outdated = service.findAll(TranslationStatus.OUTDATED).single()
         assertEquals(listOf("Cześć", null), outdated.translations.map { it.overriddenDefault })
         assertEquals(2, service.findAll().size)
@@ -149,7 +149,7 @@ class TranslationServiceTest {
         val response = imported(service.exportSpreadsheet())
 
         assertEquals(TranslationImportResponseDto(updated = 0, unchanged = 1), response)
-        assertFalse(greeting.isIn(TranslationStatus.CUSTOMIZED))
+        assertFalse(greeting.isIn(TranslationStatus.OVERRIDDEN))
     }
 
     @Test

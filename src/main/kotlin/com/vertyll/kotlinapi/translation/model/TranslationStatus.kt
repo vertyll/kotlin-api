@@ -6,7 +6,7 @@ enum class TranslationStatus {
     MISSING,
 
     /** Worded differently from the default. */
-    CUSTOMIZED,
+    OVERRIDDEN,
 
     /** Worded differently from a default that has changed since. */
     OUTDATED,

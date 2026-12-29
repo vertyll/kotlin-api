@@ -46,7 +46,7 @@ An override equal to its default is none, so a new default that says the same as
 in where the language had no default is outdated once the code ships one. `GET /admin/translations` answers with
 the keys in `items`, each with its `translations`, one for each language: the `text` shown, the `default_text`, whether
 it is `customized`, and the `overridden_default` of an outdated one; and `?status=` lists only the texts that are
-`MISSING`, `OUTDATED` or `CUSTOMIZED`.
+`MISSING`, `OUTDATED` or `OVERRIDDEN`.
 
 Overrides made before this was recorded count from the default they had at that moment, so they become outdated only
 with the next change of it.

@@ -39,7 +39,7 @@ class TranslationTest {
 
         translation.customize(Language.PL, "A", now)
 
-        assertFalse(translation.isIn(TranslationStatus.CUSTOMIZED))
+        assertFalse(translation.isIn(TranslationStatus.OVERRIDDEN))
     }
 
     @Test
@@ -52,7 +52,7 @@ class TranslationTest {
         translation.customize(Language.PL, "X", now)
 
         assertFalse(translation.isIn(TranslationStatus.OUTDATED))
-        assertTrue(translation.isIn(TranslationStatus.CUSTOMIZED))
+        assertTrue(translation.isIn(TranslationStatus.OVERRIDDEN))
     }
 
     @Test
@@ -62,6 +62,6 @@ class TranslationTest {
 
         translation.refreshDefaults(LocalizedText("C", "B"), now)
 
-        assertFalse(translation.isIn(TranslationStatus.CUSTOMIZED))
+        assertFalse(translation.isIn(TranslationStatus.OVERRIDDEN))
     }
 }
