@@ -59,7 +59,7 @@ class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
     fun handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ProblemDetail =
         if (ex.parameter.hasParameterAnnotation(PathVariable::class.java)) {
-            Problems.of(HttpStatus.NOT_FOUND, NOT_FOUND)
+            Problems.of(HttpStatus.NOT_FOUND, Problems.NOT_FOUND)
         } else {
             handleUnreadableRequest(ex)
         }
@@ -81,11 +81,11 @@ class GlobalExceptionHandler {
 
     private fun handleUnreadableRequest(ex: Exception): ProblemDetail {
         log.debug("Unreadable request: {}", ex.message)
-        return Problems.of(HttpStatus.BAD_REQUEST, BAD_REQUEST)
+        return Problems.of(HttpStatus.BAD_REQUEST, Problems.BAD_REQUEST)
     }
 
     @ExceptionHandler(AccessDeniedException::class)
-    fun handleAccessDeniedException(): ProblemDetail = Problems.of(HttpStatus.FORBIDDEN, ACCESS_DENIED)
+    fun handleAccessDeniedException(): ProblemDetail = Problems.of(HttpStatus.FORBIDDEN, Problems.ACCESS_DENIED)
 
     /**
      * Spring's own failures — an unknown path, an unsupported method — already carry the status
@@ -98,16 +98,12 @@ class GlobalExceptionHandler {
             return ex.body
         }
         log.error("Unhandled exception", ex)
-        return Problems.of(HttpStatus.INTERNAL_SERVER_ERROR, UNEXPECTED)
+        return Problems.of(HttpStatus.INTERNAL_SERVER_ERROR, Problems.UNEXPECTED)
     }
 
     companion object {
         const val VALIDATION_FAILED = "errors.common.validationFailed"
-        const val BAD_REQUEST = "errors.common.badRequest"
-        const val NOT_FOUND = "errors.common.notFound"
-        const val UNEXPECTED = "errors.common.unexpected"
         const val INVALID_VALUE = "validation.invalid"
-        const val ACCESS_DENIED = "errors.auth.accessDenied"
         private val WORD_START = Regex("(?<=[a-z0-9])(?=[A-Z])")
         private val CONSTRAINT_METADATA = setOf("message", "groups", "payload")
     }

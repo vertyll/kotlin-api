@@ -5,13 +5,14 @@ What the API answers when it refuses a request, and how a client turns that into
 Every refusal is an RFC 9457 problem document (`application/problem+json`, built by `Problems` and
 `GlobalExceptionHandler`). The server never sends prose a person reads:
 
-| Field    | Holds                                                                 |
-|----------|-----------------------------------------------------------------------|
-| `status` | the HTTP status                                                       |
-| `detail` | the same key as `code`                                                |
-| `code`   | a key of the translation catalog, e.g. `errors.user.notFound`         |
-| `args`   | the ICU arguments for that key; in a validation error, keyed by field |
-| `errors` | in a validation error, the message keys of each invalid field         |
+| Field    | Holds                                                                                                                              |
+|----------|------------------------------------------------------------------------------------------------------------------------------------|
+| `type`   | the address of what the kind of problem means, in [Problems](../problems.md); `about:blank`, or none, where the status says it all |
+| `title`  | the name of that kind, or of the status                                                                                            |
+| `status` | the HTTP status                                                                                                                    |
+| `code`   | a key of the translation catalog, e.g. `errors.user.notFound`                                                                      |
+| `args`   | the ICU arguments for that key; in a validation error, keyed by field                                                              |
+| `errors` | in a validation error, the message keys of each invalid field                                                                      |
 
 A refusal of the security filter chain, which no controller sees, is the same document: `401` with
 `errors.auth.authenticationRequired` and `403` with `errors.auth.accessDenied` (`ProblemSecurityHandlers`). They also

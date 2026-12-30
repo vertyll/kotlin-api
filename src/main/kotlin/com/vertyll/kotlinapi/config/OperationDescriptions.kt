@@ -48,11 +48,9 @@ internal class OperationDescriptions :
             PROBLEM,
             ObjectSchema()
                 .description("A problem document of RFC 9457; what else it carries depends on its code.")
-                .addProperty("type", StringSchema().format("uri-reference"))
+                .addProperty("type", StringSchema().format("uri"))
                 .addProperty("title", StringSchema())
                 .addProperty("status", IntegerSchema())
-                .addProperty("detail", StringSchema())
-                .addProperty("instance", StringSchema().format("uri-reference"))
                 .addProperty("code", StringSchema().description("The key of the message to show.")),
         )
         sayWhichFieldsAreLanguageTags(description)

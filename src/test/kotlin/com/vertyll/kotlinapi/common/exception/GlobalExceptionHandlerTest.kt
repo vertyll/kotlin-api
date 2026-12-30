@@ -31,7 +31,7 @@ class GlobalExceptionHandlerTest {
         val problem = handler.handleApiException(ex)
 
         assertEquals(HttpStatus.NOT_FOUND.value(), problem.status)
-        assertEquals("errors.role.notFound", problem.detail)
+        assertNull(problem.detail)
         assertEquals("errors.role.notFound", problem.property(Problems.CODE_PROPERTY))
         assertEquals(mapOf("id" to 7), problem.property(Problems.ARGS_PROPERTY))
     }
@@ -71,7 +71,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     fun accessDenied_ShouldMapToKey() {
-        assertEquals(GlobalExceptionHandler.ACCESS_DENIED, handler.handleAccessDeniedException().detail)
+        assertEquals(Problems.ACCESS_DENIED, handler.handleAccessDeniedException().property(Problems.CODE_PROPERTY))
         assertEquals(
             HttpStatus.FORBIDDEN.value(),
             handler.handleAccessDeniedException().status,
@@ -90,6 +90,6 @@ class GlobalExceptionHandlerTest {
         val problem = handler.handleException(RuntimeException("secret detail"))
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), problem.status)
-        assertEquals(GlobalExceptionHandler.UNEXPECTED, problem.detail)
+        assertEquals(Problems.UNEXPECTED, problem.property(Problems.CODE_PROPERTY))
     }
 }

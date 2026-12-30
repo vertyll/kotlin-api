@@ -35,7 +35,7 @@ class ProblemSecurityHandlers(
     ) {
         // Sets the status and the challenge, and leaves the body to us.
         bearerChallenge.commence(request, response, authException)
-        write(response, AUTHENTICATION_REQUIRED)
+        write(response, Problems.AUTHENTICATION_REQUIRED)
     }
 
     override fun handle(
@@ -44,7 +44,7 @@ class ProblemSecurityHandlers(
         accessDeniedException: AccessDeniedException,
     ) {
         insufficientScope.handle(request, response, accessDeniedException)
-        write(response, ACCESS_DENIED)
+        write(response, Problems.ACCESS_DENIED)
     }
 
     private fun write(
@@ -54,10 +54,5 @@ class ProblemSecurityHandlers(
         val status = HttpStatus.valueOf(response.status)
         response.contentType = MediaType.APPLICATION_PROBLEM_JSON_VALUE
         objectMapper.writeValue(response.outputStream, Problems.of(status, messageKey))
-    }
-
-    companion object {
-        const val AUTHENTICATION_REQUIRED = "errors.auth.authenticationRequired"
-        const val ACCESS_DENIED = "errors.auth.accessDenied"
     }
 }
