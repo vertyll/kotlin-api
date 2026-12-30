@@ -1,9 +1,9 @@
 package com.vertyll.kotlinapi.config
 
+import com.vertyll.kotlinapi.common.exception.ErrorCode
 import com.vertyll.kotlinapi.common.exception.Problems
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
-import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.security.core.AuthenticationException
@@ -35,7 +35,7 @@ class ProblemSecurityHandlers(
     ) {
         // Sets the status and the challenge, and leaves the body to us.
         bearerChallenge.commence(request, response, authException)
-        write(response, Problems.AUTHENTICATION_REQUIRED)
+        write(response, ErrorCode.AUTHENTICATION_REQUIRED)
     }
 
     override fun handle(
@@ -44,15 +44,14 @@ class ProblemSecurityHandlers(
         accessDeniedException: AccessDeniedException,
     ) {
         insufficientScope.handle(request, response, accessDeniedException)
-        write(response, Problems.ACCESS_DENIED)
+        write(response, ErrorCode.ACCESS_DENIED)
     }
 
     private fun write(
         response: HttpServletResponse,
-        messageKey: String,
+        errorCode: ErrorCode,
     ) {
-        val status = HttpStatus.valueOf(response.status)
         response.contentType = MediaType.APPLICATION_PROBLEM_JSON_VALUE
-        objectMapper.writeValue(response.outputStream, Problems.of(status, messageKey))
+        objectMapper.writeValue(response.outputStream, Problems.of(errorCode))
     }
 }

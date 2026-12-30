@@ -2,12 +2,12 @@ package com.vertyll.kotlinapi.user.service
 
 import com.vertyll.kotlinapi.auth.KeycloakIdentity
 import com.vertyll.kotlinapi.common.exception.ApiException
+import com.vertyll.kotlinapi.common.exception.ErrorCode
 import com.vertyll.kotlinapi.role.enums.RoleType
 import com.vertyll.kotlinapi.role.service.RoleService
 import com.vertyll.kotlinapi.user.dto.UserResponseDto
 import com.vertyll.kotlinapi.user.model.User
 import com.vertyll.kotlinapi.user.repository.UserRepository
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -42,7 +42,7 @@ class UserService(
         userRepository
             .findById(id)
             .map(::mapToDto)
-            .orElseThrow { ApiException("errors.user.notFound", HttpStatus.NOT_FOUND) }
+            .orElseThrow { ApiException(ErrorCode.USER_NOT_FOUND) }
 
     private fun mapToDto(user: User): UserResponseDto =
         UserResponseDto(

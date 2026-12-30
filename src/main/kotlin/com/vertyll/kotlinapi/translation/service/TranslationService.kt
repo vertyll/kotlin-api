@@ -1,6 +1,7 @@
 package com.vertyll.kotlinapi.translation.service
 
 import com.vertyll.kotlinapi.common.exception.ApiException
+import com.vertyll.kotlinapi.common.exception.ErrorCode
 import com.vertyll.kotlinapi.translation.dto.TranslationImportResponseDto
 import com.vertyll.kotlinapi.translation.dto.TranslationResponseDto
 import com.vertyll.kotlinapi.translation.model.Language
@@ -9,7 +10,6 @@ import com.vertyll.kotlinapi.translation.model.Translation
 import com.vertyll.kotlinapi.translation.model.TranslationStatus
 import com.vertyll.kotlinapi.translation.repository.TranslationRepository
 import org.springframework.data.domain.Sort
-import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.io.InputStream
@@ -47,17 +47,17 @@ class TranslationService(
         val language = languageOf(languageCode)
         val translation = find(key)
         if (message.isBlank()) {
-            throw refused(EMPTY_MESSAGE, language)
+            throw refused(ErrorCode.TRANSLATION_EMPTY_MESSAGE, language)
         }
         if (!IcuMessages.isValid(message)) {
-            throw refused(INVALID_MESSAGE, language)
+            throw refused(ErrorCode.TRANSLATION_INVALID_MESSAGE, language)
         }
         IcuMessages.requiredPluralForms(language = language.code, message = message)?.let { forms ->
-            throw refused(PLURAL_FORMS, language, "forms" to forms)
+            throw refused(ErrorCode.TRANSLATION_PLURAL_FORMS, language, "forms" to forms)
         }
         val unknown = IcuMessages.placeholders(message) - IcuMessages.placeholders(translation.defaults())
         if (unknown.isNotEmpty()) {
-            throw refused(UNKNOWN_PLACEHOLDERS, language, "placeholders" to unknown.joinToString(", "))
+            throw refused(ErrorCode.TRANSLATION_UNKNOWN_PLACEHOLDERS, language, "placeholders" to unknown.joinToString(", "))
         }
         translation.customize(language, message, Instant.now(clock))
         return TranslationResponseDto.of(translation)
@@ -86,8 +86,7 @@ class TranslationService(
         val rejections = TranslationImportCheck(current).rejectionsOf(rows)
         if (rejections.isNotEmpty()) {
             throw ApiException(
-                IMPORT_REJECTED,
-                HttpStatus.BAD_REQUEST,
+                ErrorCode.TRANSLATION_IMPORT_REJECTED,
                 mapOf("count" to rejections.size, "rejections" to rejections),
             )
         }
@@ -127,24 +126,16 @@ class TranslationService(
     }
 
     private fun refused(
-        code: String,
+        errorCode: ErrorCode,
         language: Language,
         vararg args: Pair<String, Any>,
-    ) = ApiException(code, HttpStatus.BAD_REQUEST, mapOf(LANGUAGE to language.code, *args))
+    ) = ApiException(errorCode, mapOf(LANGUAGE to language.code, *args))
 
-    private fun languageOf(code: String): Language = Language.fromCode(code) ?: throw ApiException(LANGUAGE_NOT_FOUND, HttpStatus.NOT_FOUND)
+    private fun languageOf(code: String): Language = Language.fromCode(code) ?: throw ApiException(ErrorCode.TRANSLATION_LANGUAGE_NOT_FOUND)
 
-    private fun find(key: String): Translation =
-        repository.findById(key).orElseThrow { ApiException(TRANSLATION_NOT_FOUND, HttpStatus.NOT_FOUND) }
+    private fun find(key: String): Translation = repository.findById(key).orElseThrow { ApiException(ErrorCode.TRANSLATION_NOT_FOUND) }
 
     companion object {
-        const val TRANSLATION_NOT_FOUND = "errors.translation.notFound"
-        const val LANGUAGE_NOT_FOUND = "errors.translation.languageNotFound"
-        const val IMPORT_REJECTED = "errors.translation.import.rejected"
-        const val EMPTY_MESSAGE = "errors.translation.emptyMessage"
-        const val INVALID_MESSAGE = "errors.translation.invalidMessage"
         private const val LANGUAGE = "language"
-        const val PLURAL_FORMS = "errors.translation.pluralForms"
-        const val UNKNOWN_PLACEHOLDERS = "errors.translation.unknownPlaceholders"
     }
 }

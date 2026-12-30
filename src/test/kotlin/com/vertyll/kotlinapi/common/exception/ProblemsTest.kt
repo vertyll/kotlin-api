@@ -2,10 +2,6 @@ package com.vertyll.kotlinapi.common.exception
 
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.springframework.core.io.ClassPathResource
-import org.springframework.http.HttpStatus
-import tools.jackson.databind.json.JsonMapper
-import tools.jackson.module.kotlin.readValue
 import java.net.URI
 import java.nio.file.Path
 import kotlin.io.path.readLines
@@ -13,7 +9,7 @@ import kotlin.io.path.readLines
 class ProblemsTest {
     @Test
     fun `a kind of problem has the address of its description`() {
-        val problem = Problems.of(HttpStatus.BAD_REQUEST, "errors.translation.emptyMessage")
+        val problem = Problems.of(ErrorCode.TRANSLATION_EMPTY_MESSAGE)
 
         assertThat(problem.type)
             .isEqualTo(
@@ -24,7 +20,7 @@ class ProblemsTest {
 
     @Test
     fun `what the status says has no type of its own`() {
-        val problem = Problems.of(HttpStatus.NOT_FOUND, Problems.NOT_FOUND)
+        val problem = Problems.of(ErrorCode.NOT_FOUND)
 
         assertThat(problem.type).isNull()
         assertThat(problem.title).isEqualTo("Not Found")
@@ -38,24 +34,11 @@ class ProblemsTest {
                 .readLines()
                 .filter { it.startsWith(HEADING) }
                 .map { it.removePrefix(HEADING) }
-        val catalog = JsonMapper.shared().readValue<Map<String, String>>(ClassPathResource("i18n/en.json").inputStream)
 
-        val kinds =
-            catalog.keys
-                .asSequence()
-                .filter { it.startsWith("errors.") }
-                .filter { ".import." !in it || it.substringAfterLast('.') in IMPORT_CODES_OF_A_WHOLE_FILE }
-                .map { Problems.of(HttpStatus.BAD_REQUEST, it) }
-                .filter { it.type != null }
-                .map { it.title }
-                .toList()
-
-        assertThat(described).containsExactlyInAnyOrderElementsOf(kinds)
+        assertThat(described).containsExactlyInAnyOrderElementsOf(ErrorCode.entries.filterNot { it.ofStatus }.map { Problems.titleOf(it) })
     }
 
     companion object {
         private const val HEADING = "## "
-
-        private val IMPORT_CODES_OF_A_WHOLE_FILE = setOf("rejected", "invalidFile", "invalidHeader")
     }
 }

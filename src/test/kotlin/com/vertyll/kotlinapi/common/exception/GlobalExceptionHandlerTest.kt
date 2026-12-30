@@ -26,19 +26,19 @@ class GlobalExceptionHandlerTest {
 
     @Test
     fun handleApiException_ShouldReturnProblemWithKeyAndArgs() {
-        val ex = ApiException("errors.role.notFound", HttpStatus.NOT_FOUND, mapOf("id" to 7))
+        val ex = ApiException(ErrorCode.USER_NOT_FOUND, mapOf("id" to 7))
 
         val problem = handler.handleApiException(ex)
 
         assertEquals(HttpStatus.NOT_FOUND.value(), problem.status)
         assertNull(problem.detail)
-        assertEquals("errors.role.notFound", problem.property(Problems.CODE_PROPERTY))
+        assertEquals("errors.user.notFound", problem.property(Problems.CODE_PROPERTY))
         assertEquals(mapOf("id" to 7), problem.property(Problems.ARGS_PROPERTY))
     }
 
     @Test
     fun handleApiException_ShouldOmitEmptyArgs() {
-        val problem = handler.handleApiException(ApiException("errors.user.notFound", HttpStatus.NOT_FOUND))
+        val problem = handler.handleApiException(ApiException(ErrorCode.USER_NOT_FOUND))
 
         assertNull(problem.property(Problems.ARGS_PROPERTY))
     }
@@ -59,7 +59,7 @@ class GlobalExceptionHandlerTest {
         val problem = handler.handleValidationException(ex)
 
         assertEquals(HttpStatus.BAD_REQUEST.value(), problem.status)
-        assertEquals(GlobalExceptionHandler.VALIDATION_FAILED, problem.property(Problems.CODE_PROPERTY))
+        assertEquals(ErrorCode.VALIDATION_FAILED.key, problem.property(Problems.CODE_PROPERTY))
         assertEquals(
             mapOf(
                 "password" to listOf("validation.password.required", "validation.password.tooShort"),
@@ -71,7 +71,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     fun accessDenied_ShouldMapToKey() {
-        assertEquals(Problems.ACCESS_DENIED, handler.handleAccessDeniedException().property(Problems.CODE_PROPERTY))
+        assertEquals(ErrorCode.ACCESS_DENIED.key, handler.handleAccessDeniedException().property(Problems.CODE_PROPERTY))
         assertEquals(
             HttpStatus.FORBIDDEN.value(),
             handler.handleAccessDeniedException().status,
@@ -90,6 +90,6 @@ class GlobalExceptionHandlerTest {
         val problem = handler.handleException(RuntimeException("secret detail"))
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR.value(), problem.status)
-        assertEquals(Problems.UNEXPECTED, problem.property(Problems.CODE_PROPERTY))
+        assertEquals(ErrorCode.UNEXPECTED.key, problem.property(Problems.CODE_PROPERTY))
     }
 }

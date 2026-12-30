@@ -1,6 +1,7 @@
 package com.vertyll.kotlinapi.translation.service
 
 import com.vertyll.kotlinapi.common.exception.ApiException
+import com.vertyll.kotlinapi.common.exception.ErrorCode
 import com.vertyll.kotlinapi.translation.model.Language
 import com.vertyll.kotlinapi.translation.model.LocalizedText
 import com.vertyll.kotlinapi.translation.model.Translation
@@ -10,7 +11,6 @@ import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
-import org.springframework.http.HttpStatus
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -19,8 +19,6 @@ import java.io.InputStream
 object TranslationSpreadsheet {
     const val CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     const val FILE_NAME = "translations.xlsx"
-    const val INVALID_FILE = "errors.translation.import.invalidFile"
-    const val INVALID_HEADER = "errors.translation.import.invalidHeader"
 
     private const val SHEET_NAME = "translations"
     private const val KEY_COLUMN = 0
@@ -81,14 +79,14 @@ object TranslationSpreadsheet {
             throw invalidFile(e)
         }
 
-    private fun invalidFile(cause: Exception) = ApiException(INVALID_FILE, HttpStatus.BAD_REQUEST, cause = cause)
+    private fun invalidFile(cause: Exception) = ApiException(ErrorCode.TRANSLATION_IMPORT_INVALID_FILE, cause = cause)
 
     private fun requireHeader(
         row: Row?,
         formatter: DataFormatter,
     ) {
         if (row == null || HEADERS.indices.map { textAt(row, it, formatter) } != HEADERS) {
-            throw ApiException(INVALID_HEADER, HttpStatus.BAD_REQUEST, mapOf("expected" to HEADERS.joinToString(", ")))
+            throw ApiException(ErrorCode.TRANSLATION_IMPORT_INVALID_HEADER, mapOf("expected" to HEADERS.joinToString(", ")))
         }
     }
 

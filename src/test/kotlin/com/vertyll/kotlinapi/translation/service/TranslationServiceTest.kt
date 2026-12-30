@@ -1,6 +1,7 @@
 package com.vertyll.kotlinapi.translation.service
 
 import com.vertyll.kotlinapi.common.exception.ApiException
+import com.vertyll.kotlinapi.common.exception.ErrorCode
 import com.vertyll.kotlinapi.translation.dto.RejectedTranslationDto
 import com.vertyll.kotlinapi.translation.dto.TranslationImportResponseDto
 import com.vertyll.kotlinapi.translation.model.Language
@@ -48,7 +49,7 @@ class TranslationServiceTest {
     fun `unknown language is not found`() {
         val ex = assertThrows<ApiException> { service.messages("de") }
 
-        assertEquals(TranslationService.LANGUAGE_NOT_FOUND, ex.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_LANGUAGE_NOT_FOUND, ex.errorCode)
     }
 
     @Test
@@ -56,18 +57,18 @@ class TranslationServiceTest {
         whenever(repository.findById("greeting")).thenReturn(Optional.of(stored("greeting", "Cześć {name}", "Hi {name}")))
 
         val invalid = assertThrows<ApiException> { service.customize("greeting", "pl", "{name") }
-        assertEquals(TranslationService.INVALID_MESSAGE, invalid.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_INVALID_MESSAGE, invalid.errorCode)
         assertEquals(mapOf("language" to "pl"), invalid.args)
 
         val halfInflected =
             assertThrows<ApiException> {
                 service.customize("greeting", "pl", "{name, plural, one {a} other {b}}")
             }
-        assertEquals(TranslationService.PLURAL_FORMS, halfInflected.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_PLURAL_FORMS, halfInflected.errorCode)
         assertEquals(mapOf("language" to "pl", "forms" to "one, few, many, other"), halfInflected.args)
 
         val unknown = assertThrows<ApiException> { service.customize("greeting", "en", "Hi {user}") }
-        assertEquals(TranslationService.UNKNOWN_PLACEHOLDERS, unknown.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_UNKNOWN_PLACEHOLDERS, unknown.errorCode)
         assertEquals(mapOf("language" to "en", "placeholders" to "user"), unknown.args)
     }
 
@@ -90,9 +91,9 @@ class TranslationServiceTest {
         assertEquals(TranslationImportResponseDto(updated = 0, unchanged = 1), imported(sheet(listOf("greeting", "", "Hi {name}"))))
 
         val misspelled = assertThrows<ApiException> { service.customize("greeting", "pl", "Cześć {imie}") }
-        assertEquals(TranslationService.UNKNOWN_PLACEHOLDERS, misspelled.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_UNKNOWN_PLACEHOLDERS, misspelled.errorCode)
         val emptied = assertThrows<ApiException> { service.customize("greeting", "pl", " ") }
-        assertEquals(TranslationService.EMPTY_MESSAGE, emptied.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_EMPTY_MESSAGE, emptied.errorCode)
         service.customize("greeting", "pl", "Cześć {name}")
         service.synchronize(mapOf("greeting" to LocalizedText("", "Hello {name}")))
 
@@ -137,7 +138,7 @@ class TranslationServiceTest {
 
         val ex = assertThrows<ApiException> { service.reset("missing", "pl") }
 
-        assertEquals(TranslationService.TRANSLATION_NOT_FOUND, ex.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_NOT_FOUND, ex.errorCode)
     }
 
     @Test
@@ -178,7 +179,7 @@ class TranslationServiceTest {
 
         val refused = assertThrows<ApiException> { imported(file) }
 
-        assertEquals(TranslationService.IMPORT_REJECTED, refused.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_IMPORT_REJECTED, refused.errorCode)
         assertEquals(5, refused.args["count"])
         assertEquals(
             listOf(
@@ -212,11 +213,11 @@ class TranslationServiceTest {
     @Test
     fun `a file without the columns, or that is no spreadsheet, is refused`() {
         val wrongColumns = assertThrows<ApiException> { imported(workbook(listOf("key", "pl"))) }
-        assertEquals(TranslationSpreadsheet.INVALID_HEADER, wrongColumns.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_IMPORT_INVALID_HEADER, wrongColumns.errorCode)
         assertEquals(mapOf("expected" to "key, pl, en"), wrongColumns.args)
 
         val text = assertThrows<ApiException> { imported("key;pl;en".toByteArray()) }
-        assertEquals(TranslationSpreadsheet.INVALID_FILE, text.messageKey)
+        assertEquals(ErrorCode.TRANSLATION_IMPORT_INVALID_FILE, text.errorCode)
     }
 
     private fun imported(file: ByteArray) = file.inputStream().use(service::importSpreadsheet)

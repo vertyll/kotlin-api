@@ -1,6 +1,5 @@
 package com.vertyll.kotlinapi.common.exception
 
-import org.springframework.http.HttpStatusCode
 import org.springframework.http.ProblemDetail
 import java.net.URI
 
@@ -17,32 +16,30 @@ object Problems {
     const val ARGS_PROPERTY = "args"
     const val ERRORS_PROPERTY = "errors"
 
-    const val BAD_REQUEST = "errors.common.badRequest"
-    const val NOT_FOUND = "errors.common.notFound"
-    const val UNEXPECTED = "errors.common.unexpected"
-    const val ACCESS_DENIED = "errors.auth.accessDenied"
-    const val AUTHENTICATION_REQUIRED = "errors.auth.authenticationRequired"
-
-    private val CODES_OF_STATUSES = setOf(BAD_REQUEST, NOT_FOUND, UNEXPECTED, ACCESS_DENIED, AUTHENTICATION_REQUIRED)
-
     private const val DESCRIPTIONS = "https://github.com/vertyll/kotlin-api/blob/main/docs/problems.md#"
     private val CATALOG = Regex("""^(errors|validation)\.(common\.)?""")
     private val WORD_BOUNDARY = Regex("""\.|(?<=[a-z0-9])(?=[A-Z])""")
 
     fun of(
-        status: HttpStatusCode,
-        messageKey: String,
+        errorCode: ErrorCode,
         args: Map<String, Any> = emptyMap(),
     ): ProblemDetail =
-        ProblemDetail.forStatus(status).apply {
-            if (messageKey !in CODES_OF_STATUSES) {
-                val words = messageKey.replace(CATALOG, "").replace(WORD_BOUNDARY, " ").lowercase()
-                type = URI.create(DESCRIPTIONS + words.replace(oldChar = ' ', newChar = '-'))
-                title = words.replaceFirstChar { it.uppercase() }
+        ProblemDetail.forStatus(errorCode.status).apply {
+            if (!errorCode.ofStatus) {
+                title = titleOf(errorCode)
+                type = URI.create(DESCRIPTIONS + titleOf(errorCode).lowercase().replace(oldChar = ' ', newChar = '-'))
             }
-            setProperty(CODE_PROPERTY, messageKey)
+            setProperty(CODE_PROPERTY, errorCode.key)
             if (args.isNotEmpty()) {
                 setProperty(ARGS_PROPERTY, args)
             }
         }
+
+    /** `Translation empty message` of `errors.translation.emptyMessage`. */
+    fun titleOf(errorCode: ErrorCode): String =
+        errorCode.key
+            .replace(CATALOG, "")
+            .replace(WORD_BOUNDARY, " ")
+            .lowercase()
+            .replaceFirstChar { it.uppercase() }
 }

@@ -2,7 +2,6 @@ package com.vertyll.kotlinapi.common.exception
 
 import jakarta.validation.ConstraintViolation
 import org.slf4j.LoggerFactory
-import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.security.access.AccessDeniedException
@@ -20,7 +19,7 @@ class GlobalExceptionHandler {
     private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
 
     @ExceptionHandler(ApiException::class)
-    fun handleApiException(ex: ApiException): ProblemDetail = Problems.of(ex.status, ex.messageKey, ex.args)
+    fun handleApiException(ex: ApiException): ProblemDetail = Problems.of(ex.errorCode, ex.args)
 
     /**
      * Lists each rejected field's keys; a constraint's own attributes (`min`, `max`, …) become that
@@ -38,7 +37,7 @@ class GlobalExceptionHandler {
                 args.getOrPut(field) { linkedMapOf() }.putAll(attributes)
             }
         }
-        return Problems.of(HttpStatus.BAD_REQUEST, VALIDATION_FAILED, args).apply {
+        return Problems.of(ErrorCode.VALIDATION_FAILED, args).apply {
             setProperty(Problems.ERRORS_PROPERTY, errors)
         }
     }
@@ -59,7 +58,7 @@ class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException::class)
     fun handleTypeMismatch(ex: MethodArgumentTypeMismatchException): ProblemDetail =
         if (ex.parameter.hasParameterAnnotation(PathVariable::class.java)) {
-            Problems.of(HttpStatus.NOT_FOUND, Problems.NOT_FOUND)
+            Problems.of(ErrorCode.NOT_FOUND)
         } else {
             handleUnreadableRequest(ex)
         }
@@ -74,18 +73,18 @@ class GlobalExceptionHandler {
         if (missing.isEmpty()) {
             return handleUnreadableRequest(ex)
         }
-        return Problems.of(HttpStatus.BAD_REQUEST, VALIDATION_FAILED).apply {
+        return Problems.of(ErrorCode.VALIDATION_FAILED).apply {
             setProperty(Problems.ERRORS_PROPERTY, mapOf(missing.joinToString(".") to listOf(INVALID_VALUE)))
         }
     }
 
     private fun handleUnreadableRequest(ex: Exception): ProblemDetail {
         log.debug("Unreadable request: {}", ex.message)
-        return Problems.of(HttpStatus.BAD_REQUEST, Problems.BAD_REQUEST)
+        return Problems.of(ErrorCode.BAD_REQUEST)
     }
 
     @ExceptionHandler(AccessDeniedException::class)
-    fun handleAccessDeniedException(): ProblemDetail = Problems.of(HttpStatus.FORBIDDEN, Problems.ACCESS_DENIED)
+    fun handleAccessDeniedException(): ProblemDetail = Problems.of(ErrorCode.ACCESS_DENIED)
 
     /**
      * Spring's own failures — an unknown path, an unsupported method — already carry the status
@@ -98,11 +97,10 @@ class GlobalExceptionHandler {
             return ex.body
         }
         log.error("Unhandled exception", ex)
-        return Problems.of(HttpStatus.INTERNAL_SERVER_ERROR, Problems.UNEXPECTED)
+        return Problems.of(ErrorCode.UNEXPECTED)
     }
 
     companion object {
-        const val VALIDATION_FAILED = "errors.common.validationFailed"
         const val INVALID_VALUE = "validation.invalid"
         private val WORD_START = Regex("(?<=[a-z0-9])(?=[A-Z])")
         private val CONSTRAINT_METADATA = setOf("message", "groups", "payload")

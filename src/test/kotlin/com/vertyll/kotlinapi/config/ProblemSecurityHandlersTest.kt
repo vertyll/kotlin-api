@@ -1,6 +1,6 @@
 package com.vertyll.kotlinapi.config
 
-import com.vertyll.kotlinapi.common.exception.Problems
+import com.vertyll.kotlinapi.common.exception.ErrorCode
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpHeaders
@@ -29,7 +29,7 @@ class ProblemSecurityHandlersTest {
 
         assertThat(response.status).isEqualTo(401)
         assertThat(response.getHeader(HttpHeaders.WWW_AUTHENTICATE)).startsWith("Bearer ").doesNotContain("error=")
-        assertProblem(401, Problems.AUTHENTICATION_REQUIRED)
+        assertProblem(401, ErrorCode.AUTHENTICATION_REQUIRED.key)
     }
 
     @Test
@@ -38,7 +38,7 @@ class ProblemSecurityHandlersTest {
 
         assertThat(response.status).isEqualTo(401)
         assertThat(response.getHeader(HttpHeaders.WWW_AUTHENTICATE)).startsWith("Bearer error=\"invalid_token\"")
-        assertProblem(401, Problems.AUTHENTICATION_REQUIRED)
+        assertProblem(401, ErrorCode.AUTHENTICATION_REQUIRED.key)
     }
 
     @Test
@@ -49,7 +49,7 @@ class ProblemSecurityHandlersTest {
 
         assertThat(response.status).isEqualTo(403)
         assertThat(response.getHeader(HttpHeaders.WWW_AUTHENTICATE)).startsWith("Bearer error=\"insufficient_scope\"")
-        assertProblem(403, Problems.ACCESS_DENIED)
+        assertProblem(403, ErrorCode.ACCESS_DENIED.key)
     }
 
     private fun assertProblem(

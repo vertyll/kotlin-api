@@ -1,7 +1,7 @@
 package com.vertyll.kotlinapi.translation.service
 
-import com.vertyll.kotlinapi.common.exception.GlobalExceptionHandler
-import org.junit.jupiter.api.Assertions.assertTrue
+import com.vertyll.kotlinapi.common.exception.ErrorCode
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.json.JsonMapper
 
@@ -10,7 +10,6 @@ class DefaultTranslationsTest {
     fun `shipped catalogue is complete and valid`() {
         val translations = DefaultTranslations.load(JsonMapper.builder().build())
 
-        assertTrue(translations.containsKey(GlobalExceptionHandler.VALIDATION_FAILED))
-        assertTrue(translations.containsKey(TranslationService.UNKNOWN_PLACEHOLDERS))
+        assertThat(translations.keys).containsAll(ErrorCode.entries.map { it.key })
     }
 }

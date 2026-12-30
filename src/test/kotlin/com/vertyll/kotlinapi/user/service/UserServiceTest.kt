@@ -2,6 +2,7 @@ package com.vertyll.kotlinapi.user.service
 
 import com.vertyll.kotlinapi.auth.KeycloakIdentity
 import com.vertyll.kotlinapi.common.exception.ApiException
+import com.vertyll.kotlinapi.common.exception.ErrorCode
 import com.vertyll.kotlinapi.role.model.Role
 import com.vertyll.kotlinapi.role.service.RoleService
 import com.vertyll.kotlinapi.user.model.User
@@ -15,7 +16,6 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
-import org.springframework.http.HttpStatus
 import java.util.Optional
 
 class UserServiceTest {
@@ -58,7 +58,7 @@ class UserServiceTest {
 
         val exception = assertThrows(ApiException::class.java) { UserService(repository, roleService).getUserById(1L) }
 
-        assertEquals(HttpStatus.NOT_FOUND, exception.status)
+        assertEquals(ErrorCode.USER_NOT_FOUND, exception.errorCode)
     }
 
     private fun savingRepository(found: Optional<User>): UserRepository =
