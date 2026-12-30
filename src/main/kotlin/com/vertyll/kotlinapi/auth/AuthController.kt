@@ -41,7 +41,7 @@ class AuthController(
 
     @PostMapping("/logout")
     @Operation(summary = "End the session here and at Keycloak")
-    @ApiResponse(responseCode = "204", description = "No Content")
+    @ApiResponse(responseCode = "204", description = "The session is over.")
     fun logout(
         request: HttpServletRequest,
         response: HttpServletResponse,

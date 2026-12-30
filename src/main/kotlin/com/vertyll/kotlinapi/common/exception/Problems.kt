@@ -17,7 +17,7 @@ object Problems {
     const val ERRORS_PROPERTY = "errors"
 
     private const val DESCRIPTIONS = "https://github.com/vertyll/kotlin-api/blob/main/docs/problems.md#"
-    private val CATALOG = Regex("""^(errors|validation)\.(common\.)?""")
+    private val CATALOG = Regex("""^errors\.(common\.)?""")
     private val WORD_BOUNDARY = Regex("""\.|(?<=[a-z0-9])(?=[A-Z])""")
 
     fun of(
