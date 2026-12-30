@@ -15,7 +15,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 
-/** The catalogue as a sheet a translator edits: a row per key, a column per language. */
+/** The catalog as a sheet a translator edits: a row per key, a column per language. */
 object TranslationSpreadsheet {
     const val CONTENT_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     const val FILE_NAME = "translations.xlsx"

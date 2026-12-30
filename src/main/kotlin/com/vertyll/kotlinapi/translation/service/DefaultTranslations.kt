@@ -7,7 +7,7 @@ import tools.jackson.core.type.TypeReference
 import tools.jackson.databind.ObjectMapper
 
 /**
- * The catalogue shipped on the classpath (`i18n/{pl,en}.json`), the source of every default.
+ * The catalog shipped on the classpath (`i18n/{pl,en}.json`), the source of every default.
  * A key may have a message in one language only: the other is empty, and an administrator fills it in.
  */
 object DefaultTranslations {

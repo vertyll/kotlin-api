@@ -9,7 +9,7 @@ import jakarta.persistence.Table
 import java.time.Instant
 
 /**
- * One catalogue entry: the message clients render and the shipped default it falls back to.
+ * One catalog entry: the message clients render and the shipped default it falls back to.
  * Each language is overridden on its own, and an override survives a new default until it is reset.
  */
 @Entity

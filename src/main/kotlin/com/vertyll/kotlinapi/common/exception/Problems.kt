@@ -6,7 +6,7 @@ import java.net.URI
 /**
  * Builds the problem document (RFC 9457) every refusal is answered with.
  *
- * `code` carries a key of the translation catalogue rather than prose, and `args` the ICU arguments for it; the client
+ * `code` carries a key of the translation catalog rather than prose, and `args` the ICU arguments for it; the client
  * renders the message in its reader's language. A kind of problem has a type, the address of its description in
  * `docs/problems.md`, and a title, both made from its code. A problem that says no more than its status has neither:
  * its type is then `about:blank`.

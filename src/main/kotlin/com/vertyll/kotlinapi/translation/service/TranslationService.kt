@@ -97,7 +97,7 @@ class TranslationService(
     }
 
     /**
-     * Brings the stored catalogue in line with the shipped defaults: adds new keys, adopts changed
+     * Brings the stored catalog in line with the shipped defaults: adds new keys, adopts changed
      * defaults and drops keys the code no longer uses.
      */
     @Transactional

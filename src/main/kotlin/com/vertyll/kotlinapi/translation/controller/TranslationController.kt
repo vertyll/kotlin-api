@@ -1,6 +1,6 @@
 package com.vertyll.kotlinapi.translation.controller
 
-import com.vertyll.kotlinapi.translation.dto.CatalogueResponseDto
+import com.vertyll.kotlinapi.translation.dto.CatalogResponseDto
 import com.vertyll.kotlinapi.translation.service.TranslationService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.headers.Header
@@ -22,7 +22,7 @@ import java.security.MessageDigest
 @RestController
 @SecurityRequirements
 @RequestMapping("/translations")
-@Tag(name = "Translations", description = "ICU MessageFormat catalogue for clients")
+@Tag(name = "Translations", description = "ICU MessageFormat catalog for clients")
 class TranslationController(
     private val translationService: TranslationService,
     private val objectMapper: ObjectMapper,
@@ -46,13 +46,13 @@ class TranslationController(
     @ApiResponse(responseCode = "304", description = "The texts are as the client has them.", content = [Content()])
     fun messages(
         @PathVariable language: String,
-    ): ResponseEntity<CatalogueResponseDto> {
+    ): ResponseEntity<CatalogResponseDto> {
         val messages = translationService.messages(language)
         return ResponseEntity
             .ok()
             .cacheControl(CacheControl.noCache())
             .eTag("W/\"${fingerprintOf(messages)}\"")
-            .body(CatalogueResponseDto(language, messages))
+            .body(CatalogResponseDto(language, messages))
     }
 
     private fun fingerprintOf(messages: Map<String, String>): String =

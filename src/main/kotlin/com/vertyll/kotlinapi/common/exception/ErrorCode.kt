@@ -3,7 +3,7 @@ package com.vertyll.kotlinapi.common.exception
 import org.springframework.http.HttpStatus
 
 /**
- * Every kind of refusal: its status and its code, the [key] of its text in the translation catalogue. One that says no
+ * Every kind of refusal: its status and its code, the [key] of its text in the translation catalog. One that says no
  * more than its status is an [ofStatus]; each of the others is described in `docs/problems.md`.
  */
 enum class ErrorCode(

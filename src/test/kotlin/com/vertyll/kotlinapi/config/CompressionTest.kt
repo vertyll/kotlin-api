@@ -14,7 +14,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 
-/** The catalogue as the embedded server sends it, which compresses no answer whose `ETag` is strong. */
+/** The catalog as the embedded server sends it, which compresses no answer whose `ETag` is strong. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @Import(TestcontainersConfiguration::class)
@@ -23,15 +23,15 @@ class CompressionTest {
     private var port: Int = 0
 
     @Test
-    fun `the catalogue is compressed, and not sent again while it stays the same`() {
-        val first = catalogue()
+    fun `the catalog is compressed, and not sent again while it stays the same`() {
+        val first = catalog()
         val etag = first.headers().firstValue(HttpHeaders.ETAG).orElseThrow()
 
         assertThat(first.headers().allValues(HttpHeaders.CONTENT_ENCODING)).containsExactly("gzip")
-        assertThat(catalogue(HttpHeaders.IF_NONE_MATCH, etag).statusCode()).isEqualTo(HttpStatus.NOT_MODIFIED.value())
+        assertThat(catalog(HttpHeaders.IF_NONE_MATCH, etag).statusCode()).isEqualTo(HttpStatus.NOT_MODIFIED.value())
     }
 
-    private fun catalogue(vararg headers: String): HttpResponse<Void> =
+    private fun catalog(vararg headers: String): HttpResponse<Void> =
         HttpClient.newHttpClient().use { http ->
             http.send(
                 HttpRequest

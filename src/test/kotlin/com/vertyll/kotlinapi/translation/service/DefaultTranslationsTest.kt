@@ -7,7 +7,7 @@ import tools.jackson.databind.json.JsonMapper
 
 class DefaultTranslationsTest {
     @Test
-    fun `shipped catalogue is complete and valid`() {
+    fun `shipped catalog is complete and valid`() {
         val translations = DefaultTranslations.load(JsonMapper.builder().build())
 
         assertThat(translations.keys).containsAll(ErrorCode.entries.map { it.key })

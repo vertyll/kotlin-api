@@ -29,7 +29,7 @@ import org.springframework.web.multipart.MultipartFile
 @RestController
 @RequestMapping("/admin/translations")
 @PreAuthorize("hasRole('ADMIN')")
-@Tag(name = "Translations admin", description = "Catalogue management")
+@Tag(name = "Translations admin", description = "Catalog management")
 class TranslationAdminController(
     private val translationService: TranslationService,
 ) {
@@ -40,7 +40,7 @@ class TranslationAdminController(
     ): ListResponseDto<TranslationResponseDto> = ListResponseDto(translationService.findAll(status))
 
     @GetMapping("/export")
-    @Operation(summary = "Download the catalogue as an XLSX sheet")
+    @Operation(summary = "Download the catalog as an XLSX sheet")
     fun export(): ResponseEntity<ByteArray> =
         ResponseEntity
             .ok()
